@@ -272,17 +272,38 @@
     .est-date b { color: #fff; margin-left: 3px; }
     .est-banner h2 { font-size: 22px; font-weight: 800; letter-spacing: 4.5px; }
     .est-banner .sub { color: rgba(239,228,203,0.78); font-size: 11px; letter-spacing: 3px; margin-top: 6px; font-weight: 500; }
+    /* Property summary: separate identity and area rows, shared by screen and print. */
     .info-card {
-      background: #F5F3EA; border-left: 4px solid var(--gold);
-      margin: -8px 20px 0; padding: 14px 18px; position: relative; z-index: 1;
-      box-shadow: 0 6px 16px rgba(15,29,58,0.10);
+      background: var(--card); border-left: 4px solid var(--gold);
+      margin: 0; padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      break-inside: avoid; page-break-inside: avoid;
     }
-    .info-card .info-loc { margin-bottom: 10px; }
-    .info-card .info-loc .i-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.6px; margin-bottom: 3px; }
-    .info-card .info-loc .i-value { font-size: 15px; font-weight: 800; color: var(--navy-deep); }
-    .info-card .info-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 12px; }
-    .info-card .info-cell .i-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.6px; margin-bottom: 3px; }
-    .info-card .info-cell .i-value { font-size: 13px; font-weight: 700; color: var(--navy-deep); }
+    .info-card .info-grid {
+      display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .65fr);
+      gap: 12px 18px; align-items: start;
+    }
+    .info-card .info-cell { min-width: 0; }
+    .info-card .i-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; line-height: 1.4; }
+    .info-card .i-value { font-size: 14px; font-weight: 700; color: var(--navy-deep); line-height: 1.5; overflow-wrap: anywhere; }
+    .info-card .info-loc .i-value { font-size: 16px; font-weight: 800; }
+    .info-card .info-areas {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .info-card .info-area + .info-area { border-left: 1px solid var(--border); padding-left: 20px; }
+    .info-card .area-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-variant-numeric: tabular-nums; }
+    .info-card .area-primary, .info-card .area-secondary { white-space: nowrap; }
+    .info-card .area-primary { font-size: 15px; }
+    .info-card .area-secondary { font-size: 12px; font-weight: 500; color: var(--text-mid); }
+    .info-card .area-unit { font-size: .85em; font-weight: 500; }
+    @media screen and (max-width: 600px) {
+      .info-card { padding: 14px; }
+      .info-card .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .info-card .info-loc { grid-column: 1 / -1; }
+      .info-card .info-areas { grid-template-columns: 1fr; gap: 10px; }
+      .info-card .info-area + .info-area { border-left: 0; border-top: 1px solid var(--border); padding: 10px 0 0; }
+    }
     .est-tbl { width: 100%; border-collapse: collapse; }
     .est-tbl th, .est-tbl td { border: 1px solid var(--border); padding: 10px 14px; font-size: 14.5px; }
     .est-tbl thead th {
@@ -491,13 +512,16 @@
       .est-banner h2 { font-size: 16pt; letter-spacing: 2.8pt; line-height: 1.12; }
       .est-banner .sub { font-size: 7.5pt; letter-spacing: 1.5pt; margin-top: 1.8mm; }
 
-      .info-card { margin: -4.5mm 6mm 0; padding: 3mm 5mm; }
-      .info-card .info-loc { margin-bottom: 2mm; }
-      .info-card .info-loc .i-label { font-size: 6.5pt; }
-      .info-card .info-loc .i-value { font-size: 9.5pt; }
-      .info-card .info-grid { gap: 2mm 3mm; }
-      .info-card .info-cell .i-label { font-size: 6.5pt; }
-      .info-card .info-cell .i-value { font-size: 8.8pt; }
+      .info-card { margin: 0; padding: 3mm 5mm; box-shadow: none; }
+      .info-card .info-grid { gap: 2mm 4mm; }
+      .info-card .i-label { font-size: 7.2pt; margin-bottom: .7mm; }
+      .info-card .i-value { font-size: 9.5pt; line-height: 1.4; }
+      .info-card .info-loc .i-value { font-size: 11pt; }
+      .info-card .info-areas { margin-top: 2.6mm; padding-top: 2.3mm; }
+      .info-card .info-area + .info-area { padding-left: 5mm; }
+      .info-card .area-value { gap: .5mm 2.5mm; }
+      .info-card .area-primary { font-size: 10pt; }
+      .info-card .area-secondary { font-size: 8.5pt; }
 
       .est-tbl { width: 100%; page-break-inside: avoid; border-collapse: collapse; }
       .est-tbl th,
@@ -1195,8 +1219,15 @@ function renderPresale(d) {
       <path d="M21 46 V25 M43 46 V25 M21 35.5 H43" stroke="${navyStroke}" stroke-width="4.2" stroke-linecap="round"/>
     </svg>`;
 
-  const supplyTxt = d.supplyM2 > 0 ? d.supplyM2.toFixed(2) + ' m² / ' + d.supplyPy.toFixed(2) + ' 평' : (d.supplyPy > 0 ? (d.supplyPy * 3.30579).toFixed(2) + ' m² / ' + d.supplyPy.toFixed(2) + ' 평' : '-');
-  const privTxt   = d.privM2 > 0 ? d.privM2.toFixed(2) + ' m² / ' + d.privPy.toFixed(2) + ' 평' : (d.privPy > 0 ? (d.privPy * 3.30579).toFixed(2) + ' m² / ' + d.privPy.toFixed(2) + ' 평' : '-');
+  // Keep each number and its unit together; display both units without changing input data.
+  const areaText = (m2, py) => {
+    if (!(m2 > 0 || py > 0)) return '-';
+    const sqm = m2 > 0 ? m2 : py * 3.30579;
+    const number = n => n.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `<span class="area-primary">${number(sqm)}&nbsp;<span class="area-unit">m²</span></span><span class="area-secondary">(${number(py)}&nbsp;평)</span>`;
+  };
+  const supplyTxt = areaText(d.supplyM2, d.supplyPy);
+  const privTxt = areaText(d.privM2, d.privPy);
 
   const html = `
   <div class="est-doc">
@@ -1216,13 +1247,15 @@ function renderPresale(d) {
     </div>
 
     <div class="info-card">
-      <div class="info-loc"><div class="i-label">위치 (빌딩명)</div><div class="i-value">${d.loc}</div></div>
       <div class="info-grid">
-        <div class="info-cell"><div class="i-label">업&nbsp;&nbsp;종</div><div class="i-value">${d.biz}</div></div>
-        <div class="info-cell"><div class="i-label">호&nbsp;&nbsp;실</div><div class="i-value">${d.room}</div></div>
-        <div class="info-cell"><div class="i-label">층&nbsp;&nbsp;수</div><div class="i-value">${d.floor > 0 ? d.floor + ' 층' : '-'}</div></div>
-        <div class="info-cell"><div class="i-label">공급면적</div><div class="i-value">${supplyTxt}</div></div>
-        <div class="info-cell"><div class="i-label">전용면적</div><div class="i-value">${privTxt}</div></div>
+        <div class="info-cell info-loc"><div class="i-label">위치 · 빌딩명</div><div class="i-value">${d.loc}</div></div>
+        <div class="info-cell"><div class="i-label">업종</div><div class="i-value">${d.biz}</div></div>
+        <div class="info-cell"><div class="i-label">호실</div><div class="i-value">${d.room}</div></div>
+        <div class="info-cell"><div class="i-label">층수</div><div class="i-value">${d.floor > 0 ? d.floor + ' 층' : '-'}</div></div>
+      </div>
+      <div class="info-areas">
+        <div class="info-cell info-area"><div class="i-label">공급면적</div><div class="i-value area-value">${supplyTxt}</div></div>
+        <div class="info-cell info-area"><div class="i-label">전용면적</div><div class="i-value area-value">${privTxt}</div></div>
       </div>
     </div>
 
@@ -1461,3 +1494,4 @@ function resetFloorPlan() {
 
 </body>
 </html>
+
