@@ -11,7 +11,7 @@ let savingKind='',resourceToken=0,floorToken=0,imageToken=0,expectedPosition=nul
 const json=v=>v==null?null:JSON.parse(JSON.stringify(v));
 const parse=v=>{if(typeof v!=='string')return v;try{return JSON.parse(v);}catch{return null;}};
 const clamp=n=>Math.max(0,Math.min(100,Number(n)||0));
-const customerOf=f=>f?String(f._customerOf||f.customerOf||f.customer_of||((f.name||f.title||'').match(/\[고객용:([^\]]+)\]/)||[])[1]||''):'';
+const customerOf=f=>window.FloorPlanMasks.customerOf(f);
 const floorName=f=>String(f?.floor_key??f?.floor_label??f?.floor??f?.label??f?.name??'');
 function keys(label){try{return api()?.floorKeys(String(label))||[];}catch{return [];}}
 function keyOf(unit){try{return String(api().roomFloor(unit)||'');}catch{return '';}}
@@ -84,7 +84,7 @@ stage.addEventListener('pointerdown',e=>{if(!readyImage||saving||e.button!==0)re
 stage.addEventListener('pointerup',e=>{if(!drag)return;const start=drag,end=point(e);drag=null;const x=Math.min(start.x,end.x),y=Math.min(start.y,end.y),w=Math.abs(start.x-end.x),h=Math.abs(start.y-end.y);remember();if(state.tool==='mask'){if(w<.3||h<.3){history.pop();return;}state.masks.push({x:round2(x),y:round2(y),w:round2(w),h:round2(h),color:sampleColor({x,y,w,h})});state.selected=state.masks.length-1;}else {state.position=makePosition(w<1&&h<1?rectangle({x:clamp(start.x-4),y:clamp(start.y-3)},{x:clamp(start.x+4),y:clamp(start.y+3)}):rectangle({x,y},{x:x+w,y:y+h}));state.selected=-2;}setDirty();});
 stage.addEventListener('pointercancel',()=>drag=null);stage.addEventListener('keydown',e=>{if(e.key==='Escape'){state.vertices=[];state.selected=-1;draw();}if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelection();}if(e.key==='Enter'&&state.tool==='polygon')finishPolygon();});
 function addPosition(target,pos,label,selected=false){if(!pos)return;let pts=Array.isArray(pos.points)?pos.points:null;if(!pts||pts.length<3)pts=rectangle({x:clamp(Number(pos.x)-4),y:clamp(Number(pos.y)-3)},{x:clamp(Number(pos.x)+4),y:clamp(Number(pos.y)+3)});const shape=svgNode('polygon',{points:pts.map(p=>clamp(p.x)+','+clamp(p.y)).join(' '),class:'qf-region'+(selected?' qf-selected':''),'data-position':'true'});target.append(shape);if(label){const text=svgNode('text',{x:clamp(pos.x),y:clamp(pos.y),'text-anchor':'middle','dominant-baseline':'middle',class:'qf-room-label','data-position':'true'});text.textContent=label;target.append(text);}}
-function paint(target,editing){target.replaceChildren();state.masks.forEach((m,i)=>{const r=svgNode('rect',{x:clamp(m.x),y:clamp(m.y),width:Math.min(clamp(m.w),100-clamp(m.x)),height:Math.min(clamp(m.h),100-clamp(m.y)),fill:/^#[0-9a-fA-F]{6}$/.test(m.color||'')?m.color:'#ffffff','data-mask':i,class:editing&&state.selected===i?'qf-selected':''});target.append(r);});
+function paint(target,editing){target.replaceChildren();if(!window.FloorPlanMasks)throw new Error('도면 가리기 공통 모듈을 불러오지 못했습니다. 새로고침해 주세요.');window.FloorPlanMasks.appendTo(target,state.masks,{selectedIndex:editing?state.selected:-1,selectedClass:'qf-selected'});
  // Only industry text is projected from other rooms. No raw room data enters the SVG.
  state.units.filter(u=>u!==state.unit&&sameKey(keyOf(u),state.floorKey)).forEach(u=>{const pos=positionOf(u),biz=String(values(u).biz||'');if(!pos||!biz)return;const t=svgNode('text',{x:clamp(pos.x),y:clamp(pos.y),'text-anchor':'middle',class:'qf-industry'});t.textContent=biz;target.append(t);});
  addPosition(target,state.position,$(pre?'p-room':'ui-room')?.value||'',editing&&state.selected===-2);
