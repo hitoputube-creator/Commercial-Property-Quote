@@ -57,7 +57,7 @@ const customerInput=el('input');customerInput.type='checkbox';customerInput.id='
 const customerLabel=el('label','qf-check');customerLabel.append(customerInput,document.createTextNode('고객용 별도 도면'));
 const uploadBtn=button('새 도면 올리기',upload),uploadBox=el('div','qf-upload');uploadBox.append(field('이미지 파일',fileInput),customerLabel,uploadBtn);
 // 새 도면 올리기: 상가자료 층현황 화면이 Drive 도면을 불러오도록 고친 뒤 공개합니다. 코드는 그대로 두고 화면에서만 숨깁니다.
-const SHOW_UPLOAD=false;if(!SHOW_UPLOAD){uploadBox.hidden=true;uploadBox.setAttribute('aria-hidden','true');fileInput.disabled=true;customerInput.disabled=true;uploadBtn.disabled=true;}
+const SHOW_UPLOAD=true;if(!SHOW_UPLOAD){uploadBox.hidden=true;uploadBox.setAttribute('aria-hidden','true');fileInput.disabled=true;customerInput.disabled=true;uploadBtn.disabled=true;}
 const dirtyNote=el('p','qf-help');const toast=el('div','qf-toast');toast.setAttribute('role','alert');toast.hidden=true;document.body.append(toast);let toastTimer=0;function showToast(text,error=false){toast.textContent=text;toast.classList.toggle('qf-error',error);toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;},5000);}
 root.append(connectBtn,status,warning,toolbar,help,empty,stageWrap,dirtyNote,actions,uploadBox);
 const page=el('section','qf-page');page.id='qf-print-page';page.setAttribute('aria-label','평면도 두 번째 페이지');page.hidden=true;

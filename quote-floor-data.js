@@ -173,7 +173,7 @@ async function setClean(floorId, clean) {
 }
 async function shrink(file) {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const scale = Math.min(1, 2500 / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * scale)); c.height = Math.max(1, Math.round(bmp.height * scale));
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.9));
