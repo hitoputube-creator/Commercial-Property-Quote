@@ -1,5 +1,5 @@
 /* QuoteFloorData: 견적서 <-> 하이탑/케이탑 상가자료 연결. 새 테이블 없음, 기존 숫자 데이터는 읽기만 합니다.
- * 읽기: 사무소 Supabase (로그인 사용자 권한). 쓰기: 도면 전용 Apps Script 통로(가리기/위치/업로드)만. */
+ * 읽기: 사무소 Supabase (로그인 사용자 권한). 쓰기: 확인 후 통로를 통한 도면 편집 및 새 호실 추가만. */
 (function () {
 'use strict';
 if (window.QuoteFloorData) return;
@@ -8,7 +8,7 @@ const OFFICES = {
   hitop: { label: '하이탑부동산', url: 'https://xaxbkdnrzsghsabkdvzj.supabase.co', key: 'sb_publishable_gqNFRMHb6yYKvqFnQurPKQ_7gGhURVd', storage: 'sb-xaxbkdnrzsghsabkdvzj-auth-token' },
   ktop: { label: '케이탑부동산', url: 'https://enefadyhmhfphtochlku.supabase.co', key: 'sb_publishable__8Ru0l0wfQo8e5Ljq1ZQ7Q_LYtCAP-p', storage: 'sb-enefadyhmhfphtochlku-auth-token' }
 };
-const cache = { office: '', bindings: {}, resources: [], floors: [], records: new Map() };
+const cache = { quoteSessionId: crypto.randomUUID(), office: '', bindings: {}, resources: [], floors: [], records: new Map() };
 const num = v => { if (v === null || v === undefined || String(v).trim() === '') return null; const s = String(v).replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(s) ? Number(s) : null; };
 const positive = (...vs) => vs.map(num).find(v => v !== null && v > 0) ?? null;
 const first = (...vs) => vs.map(num).find(v => v !== null) ?? null;
@@ -26,7 +26,12 @@ function readSession(office) {
 }
 function pickOffice() {
   const asked = new URLSearchParams(location.search).get('office');
-  const order = asked && OFFICES[asked] ? [asked] : ['hitop', 'ktop'];
+  let saved = ''; try { saved = sessionStorage.getItem('realty_selected_office') || ''; } catch (_) {}
+  if (asked && !OFFICES[asked]) throw new Error('등록할 사무소를 확인할 수 없습니다.');
+  const selected = asked || (OFFICES[saved] ? saved : '');
+  const active = ['hitop','ktop'].filter(o => readSession(o)?.token);
+  if (!selected && active.length > 1) throw new Error('두 사무소에 로그인되어 있습니다. ?office=hitop 또는 ?office=ktop 화면에서 사무소를 선택해 주세요.');
+  const order = selected ? [selected] : active.length ? active : ['hitop','ktop'];
   let expired = false;
   for (const o of order) { const s = readSession(o); if (s && s.token) return { office: o, token: s.token }; if (s && s.expired) expired = true; }
   throw new Error(expired ? '로그인 시간이 지났습니다. 상가자료(매물관리) 화면을 한 번 열어 새로고침한 뒤 다시 눌러 주세요.' : '상가자료 로그인이 필요합니다. 매물관리에 로그인한 뒤 다시 눌러 주세요.');
@@ -44,7 +49,9 @@ async function gateway(action, payload) {
   if (!j || !j.ok) {
     const code = j && j.code;
     const msg = { CONFLICT: '다른 곳에서 먼저 바뀐 값이 있습니다. 화면을 새로고침해 다시 시도해 주세요.', UNAUTHENTICATED: '로그인 시간이 지났습니다. 상가자료를 한 번 열어 새로고침한 뒤 다시 시도해 주세요.', FORBIDDEN: '이 사무소 직원 확인에 실패했습니다.', TOO_LARGE: '이미지가 너무 큽니다.', THUMBNAIL_NOT_READY: '도면 준비 중입니다. 잠시 후 다시 눌러 주세요.' }[code];
-    throw new Error(msg || (j && j.error) || '도면 통로 오류');
+    const error = new Error(msg || (j && j.error) || '도면 통로 오류');
+    error.code = code; ['resourceId','recordId','room','floor'].forEach(k => { if (j && j[k]) error[k] = j[k]; });
+    throw error;
   }
   return j;
 }
@@ -115,7 +122,7 @@ async function connect() {
     rows.forEach(r => cache.records.set(r.id, r));
   }
   const roomOf = {}; categories.forEach(c => { roomOf[c.name] = c.room; });
-  cache.resources = resources.filter(r => withFloors.has(r.id)).map(r => {
+  cache.resources = resources.filter(r => withFloors.has(r.id) || !!cache.bindings[r.id]).map(r => {
     const rid = cache.bindings[r.id];
     const rec = rid ? cache.records.get(rid) : null, us = rec && Array.isArray(rec.units) ? rec.units : [];
     const mixed = us.some(u => u['구분'] === '상가') && us.some(u => u['구분'] !== '상가');
@@ -182,10 +189,24 @@ async function shrink(file) {
 }
 async function upload(p) {
   const img = await shrink(p.file);
-  const r = await gateway('upload', { resourceId: p.resourceId || null, buildingName: p.buildingName, floorKey: p.floorKey, originalFloorId: p.customer ? p.originalFloorId : undefined, customer: !!p.customer, fileName: p.file.name, data: img.data, mimeType: img.mimeType });
+  const r = await gateway('upload', { resourceId: p.resourceId || null, buildingName: p.buildingName, floorKey: p.floorKey, originalFloorId: p.customer ? p.originalFloorId : undefined, customer: !!p.customer, fileName: p.file.name, data: img.data, mimeType: img.mimeType, quoteSessionId: cache.quoteSessionId });
   const floor = normalizeFloor(r.floor); cache.floors.push(floor);
   if (r.resource) cache.resources.push({ id: r.resource.id, name: r.resource.name, kind: '기타', office: OFFICES[cache.office].label, recordId: null });
   return { floor, resource: r.resource ? { id: r.resource.id, name: r.resource.name } : undefined };
 }
-window.QuoteFloorData = { connect, select, loadFloor, saveMasks, savePosition, setClean, upload, floorKeys, roomFloor, values, _won: won };
+
+// Read-only preview. No table changes occur until registerUnit receives explicit approval.
+async function registrationPreview(p) {
+  if (!cache.office) await connect();
+  return gateway('registrationPreview', { name: String(p.name || '').trim(), sourceFloorIds: p.sourceFloorIds || [], quoteSessionId: cache.quoteSessionId });
+}
+async function registerUnit(p) {
+  if (p.approved !== true) throw new Error('확인창 승인이 필요합니다.');
+  const ctx = window.QuoteFloorUI?.registrationContext?.() || {};
+  const fields = Object.assign({}, p.fields, { mode: p.fields?.priceField === '분양금액' ? 'presale' : 'sale' });
+  const payload = Object.assign({}, p, { fields, quoteSessionId: cache.quoteSessionId, floorId: ctx.floorId || null });
+  if (!payload.sourceFloorIds?.length || !payload.floorId) { delete payload.masks; delete payload.position; payload.floorId = null; }
+  return gateway('registerUnit', payload);
+}
+window.QuoteFloorData = { registrationPreview, registerUnit, connect, select, loadFloor, saveMasks, savePosition, setClean, upload, floorKeys, roomFloor, values, _won: won };
 })();

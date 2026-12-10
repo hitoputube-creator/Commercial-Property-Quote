@@ -1,0 +1,26 @@
+/* Additive registration dialog. Matches quote-floor.css deep-green controls. */
+.qreg-entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-top:1px dashed var(--border,#E2E5DF)}
+.qreg-entry .qf-button,.qreg-dialog .qf-button{appearance:none;border:1px solid #CBD5CF;border-radius:8px;padding:8px 12px;min-height:38px;background:#fff;color:#17302B;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.qreg-entry .qf-primary,.qreg-dialog .qf-primary{background:#0F7B5C;border-color:#0F7B5C;color:#fff}
+.qreg-entry .qf-button:hover:not(:disabled),.qreg-dialog .qf-button:hover:not(:disabled){filter:brightness(.96)}
+.qreg-entry .qf-button:disabled,.qreg-dialog .qf-button:disabled{opacity:.45;cursor:not-allowed}
+.qreg-help{font-size:12px;line-height:1.6;color:#606E68;margin:0}
+.qreg-entry>.qreg-help{flex:1 1 220px}.qreg-status{flex-basis:100%;margin:0;font-size:13px;line-height:1.6;color:#17302B;overflow-wrap:anywhere}.qreg-status:empty{display:none}
+.qreg-link{color:#0A684E;text-decoration:underline;text-underline-offset:3px;font-weight:700;margin-inline-start:4px}
+.qreg-dialog{box-sizing:border-box;width:min(720px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #CBD5CF;border-radius:14px;background:#fff;color:#17302B;box-shadow:0 22px 80px rgba(23,48,43,.24);font-family:inherit;overscroll-behavior:contain}
+.qreg-dialog::backdrop{background:rgba(15,34,29,.5)}
+.qreg-form{margin:0;padding:20px;display:flex;flex-direction:column;gap:16px}
+.qreg-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.qreg-header h2{font-size:20px;line-height:1.4;margin:0;font-weight:800;color:#17302B}
+.qreg-notice{font-size:13px;line-height:1.7;background:#EDF5F0;border:1px solid #D5E5DA;border-radius:8px;padding:10px 12px;margin:0}
+.qreg-fields{border:0;margin:0;padding:0;min-width:0}.qreg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px}.qreg-wide{grid-column:1/-1}
+.qreg-field{min-width:0;display:flex;flex-direction:column;gap:5px}.qreg-field>label,.qreg-choice legend{font-size:12px;font-weight:700;color:#3A4858;line-height:1.5}
+.qreg-field input,.qreg-field select{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid #CBD5CF;border-radius:8px;background:#fff;color:#17302B;font:inherit;font-size:14px;line-height:1.4}
+.qreg-field input[readonly],.qreg-field input:disabled,.qreg-field select:disabled{background:#F5F7F4;color:#5C6B64;opacity:1}.qreg-field input:disabled{cursor:not-allowed}
+.qreg-choice{border:1px solid #DCE4DE;border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px 18px;margin:0;min-width:0}.qreg-choice legend{padding:0 4px}.qreg-radio{display:flex;gap:7px;align-items:center;font-size:13px;line-height:1.6;cursor:pointer}.qreg-radio input{accent-color:#0F7B5C;width:17px;height:17px;margin:0}
+.qreg-dialog :focus-visible,.qreg-entry :focus-visible{outline:3px solid #0F7B5C;outline-offset:3px}.qreg-dialog input:focus-visible,.qreg-dialog select:focus-visible{outline-width:2px;outline-offset:1px}
+.qreg-error{color:#A83324!important;font-weight:600}.qreg-message{margin:0;padding:10px 12px;background:#FDF1EE;border-radius:8px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}.qreg-duplicate{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qreg-duplicate:empty{display:none}
+.qreg-actions{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #E2E5DF;padding-top:14px;position:sticky;bottom:-20px;background:#fff;padding-bottom:4px}
+.qreg-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.qreg-dialog [hidden]{display:none!important}
+@media(max-width:560px){.qreg-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:10px}.qreg-form{padding:16px;gap:12px}.qreg-grid{grid-template-columns:minmax(0,1fr);gap:12px}.qreg-header h2{font-size:18px}.qreg-choice{flex-direction:column;gap:8px}.qreg-actions{bottom:-16px}.qreg-actions .qf-button{flex:1}.qreg-entry>.qf-button{width:100%}}
+@media print{.qreg-entry,.qreg-dialog{display:none!important}}
