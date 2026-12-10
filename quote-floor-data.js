@@ -1,5 +1,5 @@
 /* QuoteFloorData: 견적서 <-> 하이탑/케이탑 상가자료 연결. 새 테이블 없음, 기존 숫자 데이터는 읽기만 합니다.
- * 읽기: 사무소 Supabase (로그인 사용자 권한). 쓰기: 확인 후 통로를 통한 도면 편집 및 새 호실 추가만. */
+ * 읽기: 사무소 Supabase (로그인 사용자 권한). 쓰기: 확인 후 통로를 통한 도면 편집 및 새 호실 추가, 층별 호실 강조 설정(highlight_style) 한 칸만. */
 (function () {
 'use strict';
 if (window.QuoteFloorData) return;
@@ -208,5 +208,18 @@ async function registerUnit(p) {
   if (!payload.sourceFloorIds?.length || !payload.floorId) { delete payload.masks; delete payload.position; payload.floorId = null; }
   return gateway('registerUnit', payload);
 }
-window.QuoteFloorData = { registrationPreview, registerUnit, connect, select, loadFloor, saveMasks, savePosition, setClean, upload, floorKeys, roomFloor, values, _won: won };
+// 호실 강조 설정(층별). 이 한 칸(highlight_style)만 로그인 사용자 권한으로 직접 저장하며, 이미지·좌표·호실 숫자는 건드리지 않는다.
+async function saveHighlightStyle(floor, style) {
+  if (!floor || !floor.id) throw new Error('저장할 도면이 선택되어 있지 않습니다.');
+  if (!('highlight_style' in floor)) throw new Error('이 사무소 DB에는 호실 강조 설정 칸이 아직 없어 저장할 수 없습니다.');
+  const clean = { label: style && style.label === true, strength: ['border', 'light', 'medium'].includes(style && style.strength) ? style.strength : 'light' };
+  const o = OFFICES[cache.office];
+  const r = await fetch(o.url + '/rest/v1/building_floors?id=eq.' + encodeURIComponent(floor.id), { method: 'PATCH', headers: { apikey: o.key, Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ highlight_style: clean }) });
+  if (!r.ok) throw new Error('강조 설정을 저장하지 못했습니다 (' + r.status + ')');
+  const rows = await r.json();
+  if (!Array.isArray(rows) || rows.length !== 1 || JSON.stringify(rows[0].highlight_style) !== JSON.stringify(clean)) throw new Error('강조 설정 저장 결과를 확인하지 못했습니다.');
+  const cached = cache.floors.find(f => f.id === floor.id); if (cached) cached.highlight_style = clean;
+  return { highlight_style: clean };
+}
+window.QuoteFloorData = { saveHighlightStyle, registrationPreview, registerUnit, connect, select, loadFloor, saveMasks, savePosition, setClean, upload, floorKeys, roomFloor, values, _won: won };
 })();

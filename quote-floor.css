@@ -26,6 +26,13 @@
 .qf-stage .qf-image{display:block;max-width:100%;max-height:560px;width:auto;height:auto;user-select:none;-webkit-user-drag:none}
 .qf-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:all}
 .qf-overlay rect.qf-selected,.qf-overlay polygon.qf-selected{stroke:#E8553D;stroke-width:.5;stroke-dasharray:1.2 .8}
+.qf-overlay polygon.fph-region{pointer-events:all}
+.qf-overlay polygon.fph-region.qf-selected{stroke:#E23B2E;stroke-width:3px;stroke-dasharray:8 5}
+.qf-highlight{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.qf-hl-title{font-size:12px;font-weight:700;color:#3A4858}
+.qf-hl-note{flex:1 0 100%;font-size:11px;color:#6B7280}
+.qf-auto-note{display:block;margin-top:3px;font-size:11px;font-weight:600;color:#0F7B5C}
+.qf-auto-note[hidden]{display:none}
 .qf-region{fill:rgba(232,85,61,.28);stroke:#E8553D;stroke-width:.45;vector-effect:non-scaling-stroke}
 .qf-room-label{fill:#8A2A18;font-size:2.6px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:.5px}
 .qf-industry{fill:#17302B;font-size:2px;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:.4px}

@@ -49,7 +49,6 @@
     toggle.classList.add('finance-title-toggle'); finance.section.querySelector('h3').append(toggle); finance.grid.append(byId('p-advanced'));
   }
   const lease=card('04','임대 조건',[prefix+'deposit',prefix+'rent'],'key-round','lease-grid');
-  const tenantGroup=el('div','ig'), tenantLabel=el('label','','임차업종'),tenantWrap=el('div','iw'),tenantInput=el('input'); tenantInput.type='text';tenantInput.id='ui-tenant';tenantInput.placeholder='예: 카페';tenantLabel.htmlFor=tenantInput.id;tenantWrap.append(tenantInput);tenantGroup.append(tenantLabel,tenantWrap);lease.grid.append(tenantGroup);
   if(presale) {
     const pay=option('05','납부 일정','calendar-days');
     const check=byId('chk-pay'), payLabel=el('label','pay-toggle');payLabel.append(check,document.createTextNode(' 견적서에 납부 일정 표시'));
@@ -62,7 +61,7 @@
     if(numeric){input.inputMode='decimal';input.autocomplete='off';wrap.append(input,el('span','unit','원'));input.addEventListener('input',()=>{const digits=input.value.replace(/\D/g,'');input.value=digits?Number(digits).toLocaleString('ko-KR'):'';});}else{input.maxLength=id==='ui-badge'?24:id==='ui-title'?40:70;wrap.append(input);}
     group.append(label,wrap);customGrid.append(group);return input;
   }
-  const referencePrice=customField('ui-original-price','기존 가격 · 표시용','0',true);
+  const referencePrice=customField('ui-original-price','할인 전 가격 (표시용 · 계산 미반영)','0',true);
   const badgeInput=customField('ui-badge','배지 문구','예: 추천 매물',false);
   const titleInput=customField('ui-title','견적서 제목',presale?'수익률 상가 분양 견적서':'수익률 상가 매매 견적서',false);
   const descriptionInput=customField('ui-description','한 줄 설명','예: 안정적인 임대수익을 비교해 보세요',false);
@@ -118,7 +117,6 @@
     const current=presale?d.dprice:d.price,reference=Number(referencePrice.value.replace(/,/g,''))||0;const discount=reference-current;
     priceBadge.hidden=!(current>0&&discount>0);priceBadge.textContent=priceBadge.hidden?'':'−'+compactAmount(discount)+' 할인';
     if(current>0&&reference>current){const p=el('div','document-original-price');p.append(el('s','',money(reference)),el('span','discount-badge','−'+compactAmount(discount)+' 할인'));banner.append(p);}
-    const tenant=tenantInput.value.trim();if(tenant){const cell=el('div','info-cell tenant-info');cell.append(el('div','i-label','임차업종'),el('div','i-value',tenant));const identity=doc.querySelector('.info-grid')||doc.querySelector('.info-card');identity.append(cell);}
     const table=doc.querySelector('.est-tbl');table.querySelectorAll('.dash').forEach(n=>n.textContent='해당없음');table.querySelectorAll('.sec td').forEach(n=>n.textContent=n.textContent.replace(/[▪\s\u00a0]/g,''));table.querySelector('.yld').remove();
     const analysis=Array.from(table.tBodies[0].rows).find(row=>row.classList.contains('sec')&&row.textContent.includes('수익'));
     const section=el('tr','sec'),sectionCell=el('td','','필요자금');sectionCell.colSpan=3;section.append(sectionCell);
@@ -138,7 +136,7 @@
   if(presale){let pendingImage=null;const originalResetFloorPlan=window.resetFloorPlan;window.loadFloorPlan=function(input){if(pendingImage?.readyState===1)pendingImage.abort();const file=input.files[0];if(!file)return;const reader=new FileReader();pendingImage=reader;reader.onload=e=>{if(pendingImage!==reader)return;pendingImage=null;const img=byId('fp-img');img.onload=()=>{if(img.style.display!=='none'&&img.naturalWidth>0)fitCurrentDocument();};img.src=e.target.result;img.style.display='block';byId('fp-upload-label').style.display='none';byId('fp-reset-btn').style.display='inline-block';refresh();};reader.readAsDataURL(file);};window.resetFloorPlan=function(){if(pendingImage?.readyState===1)pendingImage.abort();pendingImage=null;originalResetFloorPlan();};}
   stack.addEventListener('input',refresh);stack.addEventListener('change',refresh);if(presale)document.querySelectorAll('.fptab-btn').forEach(b=>b.addEventListener('click',refresh));
   reset.addEventListener('click',()=>{
-    defaults.forEach(({n,value,checked})=>{if(n.type==='file')n.value='';else{n.value=value;n.checked=checked;}});[tenantInput,referencePrice,badgeInput,titleInput,descriptionInput].forEach(n=>n.value='');
+    defaults.forEach(({n,value,checked})=>{if(n.type==='file')n.value='';else{n.value=value;n.checked=checked;}});[referencePrice,badgeInput,titleInput,descriptionInput].forEach(n=>n.value='');
     if(presale){window.toggleDisc(byId('chk-disc'));window.switchVatMode('pct');window.togglePay(byId('chk-pay'));byId('mid2-wrap').style.display='none';window.resetFloorPlan();window.switchFpTab('none',document.querySelector('.fptab-btn'));byId('p-advanced').classList.remove('open');byId('adv-toggle-btn').classList.remove('open');byId('adv-toggle-btn').setAttribute('aria-expanded','false');}
     blankZeros();document.querySelectorAll('.amt-hint').forEach(n=>n.textContent='');stack.querySelectorAll('details').forEach(n=>n.open=false);refresh();
   });

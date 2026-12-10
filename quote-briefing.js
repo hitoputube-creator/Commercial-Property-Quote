@@ -9,7 +9,7 @@ const amount=n=>Math.round(n).toLocaleString('ko-KR')+' 원';
 const compact=n=>n>=1e8?(n/1e8).toLocaleString('ko-KR',{maximumFractionDigits:2})+'억':n>=1e4?(n/1e4).toLocaleString('ko-KR',{maximumFractionDigits:0})+'만원':Math.round(n).toLocaleString('ko-KR')+'원';
 const customize=id('ui-title').closest('details');customize.classList.add('inline-customize');customize.querySelector('.section-number')?.remove();document.querySelector('.property-grid').closest('section').append(customize);
 id('ui-title').placeholder=pre?'예: 401호 분양 브리핑 견적서':'예: 101호 매매 브리핑 견적서';
-const customGrid=customize.querySelector('.customize-grid'),tenantGroup=id('ui-tenant').closest('.ig');customGrid.append(tenantGroup);
+const customGrid=customize.querySelector('.customize-grid');
 if(!pre){const g=node('div','ig'),label=node('label','','호실'),wrap=node('div','iw'),input=node('input');input.type='text';input.id='ui-room';input.placeholder='예: 401호';input.maxLength=30;input.setAttribute('aria-label','호실');label.htmlFor=input.id;wrap.append(input);g.append(label,wrap);customGrid.prepend(g);}
 const options=document.querySelector('.options-row');if(options.querySelectorAll('details').length===0)options.classList.add('only-reset');else options.classList.add('two-options');
 let latest=null,frame=0;
@@ -24,7 +24,7 @@ function render(d){
  latest=d;
  const old=pane.querySelector('.est-doc'),empty=!((pre?d.oprice:d.price)>0),doc=node('div','est-doc briefing-doc'+(empty?' empty-document':''));
  if(!old)return;
- const amt=(n,sign='')=>empty?'—':sign+amount(n),price=pre?d.dprice:d.price,room=pre?clean(d.room):field('ui-room'),tenant=field('ui-tenant');
+ const amt=(n,sign='')=>empty?'—':sign+amount(n),price=pre?d.dprice:d.price,room=pre?clean(d.room):field('ui-room'),tenant=clean(d.biz);
  doc.setAttribute('aria-label',(pre?'분양':'매매')+' 브리핑 견적서'+(empty?' 빈 양식':''));
  const head=node('header','brief-header'),badge=field('ui-badge');if(badge)head.append(node('span','brief-badge',badge));head.append(node('div','brief-kicker','하이탑부동산 · COMMERCIAL PROPERTY'));
  const autoTitle=(room||(!pre?clean(d.biz):'')||'상가')+(pre?' 분양 브리핑 견적서':' 매매 브리핑 견적서');head.append(node('h2','brief-title',field('ui-title')||autoTitle));if(field('ui-description'))head.append(node('p','brief-subtitle',field('ui-description')));doc.append(head);
