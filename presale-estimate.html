@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>상가 분양견적서 | 하이탑부동산</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="./quote-ui.css?v=20261210-1">
+  <link rel="stylesheet" href="./quote-ui.css?v=20261210-brief1">
+<link rel="stylesheet" href="./quote-theme.css?v=20261210-brief1">
+<link rel="stylesheet" href="./quote-briefing.css?v=20261210-brief1">
 </head>
 <body>
 
@@ -475,9 +477,9 @@ function updatePresaleCalc(source) {
   }
 
   const total  = dprice + vatAmt;
-  const acqtax = total * 0.046;
+  const acqtax = dprice * 0.046;
   const lratio = parseFloat($('p-lratio').value) || 0;
-  const loanAmt = total * lratio / 100;
+  const loanAmt = dprice * lratio / 100;
 
   $('p-total-disp').textContent   = oprice > 0 ? fmt(total)  + ' 원' : '-';
   $('p-acqtax-disp').textContent  = oprice > 0 ? fmt(acqtax) + ' 원' : '-';
@@ -545,14 +547,14 @@ function calculatePresale() {
 
   /* ---- 핵심 계산 ---- */
   const total   = dprice + vatAmt;
-  const acqtax  = total * 0.046;
+  const acqtax  = dprice * 0.046;
 
-  const loan = total * lratio / 100;
+  const loan = dprice * lratio / 100;
   const intA = loan * rate / 100;
   const intM = intA / 12;
 
-  const invL = total - loan - dep;
-  const invN = total - dep;
+  const invL = dprice - loan - dep;
+  const invN = dprice - dep;
   const pmL  = rent - intM;
   const pmN  = rent;
   const paL  = pmL * 12;
@@ -904,7 +906,9 @@ function resetFloorPlan() {
 }
 </script>
 
-<script src="./quote-ui.js?v=20261210-1"></script>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="./quote-ui.js?v=20261210-brief1"></script>
+<script src="./quote-briefing.js?v=20261210-brief1"></script>
 </body>
 </html>
 
