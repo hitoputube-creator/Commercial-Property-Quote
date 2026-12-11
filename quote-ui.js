@@ -61,7 +61,7 @@
     if(numeric){input.inputMode='decimal';input.autocomplete='off';wrap.append(input,el('span','unit','원'));input.addEventListener('input',()=>{const digits=input.value.replace(/\D/g,'');input.value=digits?Number(digits).toLocaleString('ko-KR'):'';});}else{input.maxLength=id==='ui-badge'?24:id==='ui-title'?40:70;wrap.append(input);}
     group.append(label,wrap);customGrid.append(group);return input;
   }
-  const referencePrice=customField('ui-original-price','할인 전 가격 (표시용 · 계산 미반영)','0',true);
+  const referencePrice=customField('ui-original-price',presale?'할인 전 가격 (비우면 원분양가로 표시)':'할인 전 가격 (표시용 · 계산 미반영)','0',true);
   const badgeInput=customField('ui-badge','배지 문구','예: 추천 매물',false);
   const titleInput=customField('ui-title','견적서 제목',presale?'수익률 상가 분양 견적서':'수익률 상가 매매 견적서',false);
   const descriptionInput=customField('ui-description','한 줄 설명','예: 안정적인 임대수익을 비교해 보세요',false);
@@ -114,7 +114,7 @@
     banner.replaceChildren(el('div','document-kicker','하이탑부동산 · COMMERCIAL PROPERTY'),el('h2','document-title',titleInput.value.trim()||(presale?'수익률 상가 분양 견적서':'수익률 상가 매매 견적서')),date);
     if(badgeInput.value.trim())banner.prepend(el('span','document-badge',badgeInput.value.trim()));
     if(descriptionInput.value.trim())banner.append(el('p','document-description',descriptionInput.value.trim()));
-    const current=presale?d.dprice:d.price,reference=Number(referencePrice.value.replace(/,/g,''))||0;const discount=reference-current;
+    const current=presale?d.dprice:d.price,typedReference=Number(referencePrice.value.replace(/,/g,''))||0,reference=typedReference>0?typedReference:(presale&&d.showDisc&&d.oprice>current?d.oprice:0);const discount=reference-current;
     priceBadge.hidden=!(current>0&&discount>0);priceBadge.textContent=priceBadge.hidden?'':'−'+compactAmount(discount)+' 할인';
     if(current>0&&reference>current){const p=el('div','document-original-price');p.append(el('s','',money(reference)),el('span','discount-badge','−'+compactAmount(discount)+' 할인'));banner.append(p);}
     const table=doc.querySelector('.est-tbl');table.querySelectorAll('.dash').forEach(n=>n.textContent='해당없음');table.querySelectorAll('.sec td').forEach(n=>n.textContent=n.textContent.replace(/[▪\s\u00a0]/g,''));table.querySelector('.yld').remove();

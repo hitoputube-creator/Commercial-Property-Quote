@@ -673,3 +673,26 @@
 
 .est-doc.briefing-doc .brief-funds{flex:1 0 auto!important;display:flex!important;flex-direction:column!important}
 .est-doc.briefing-doc .brief-funds>.brief-table{flex:1 0 auto!important}
+
+/* 2026-12-11: 업종 칸(4칸), 할인 표시, 잔금 필요자금·실투자금 비교 */
+.est-doc.briefing-doc .brief-meta.brief-meta-4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.est-doc.briefing-doc .brief-meta-card strong{overflow-wrap:anywhere}
+.est-doc.briefing-doc .brief-price.has-discount .brief-price-old{flex:1.15 1 0}
+.est-doc.briefing-doc .brief-price-line{display:flex;align-items:center;flex-wrap:nowrap;gap:2mm;white-space:nowrap}
+.est-doc.briefing-doc .brief-price-line .arrow{margin:0!important;font-size:14pt!important;font-weight:800}
+.est-doc.briefing-doc .brief-price.has-discount .brief-discount{padding:1.2mm 2.6mm;border-radius:1.2mm;font-size:10.5pt!important;letter-spacing:-.02em}
+.est-doc.briefing-doc .brief-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5mm;margin-top:2mm}
+.est-doc.briefing-doc .brief-compare-box{min-width:0;padding:2.4mm 3.2mm;border-radius:2mm;border:0.45mm solid;display:grid;grid-template-columns:1fr auto;grid-template-areas:"label value" "note value";align-items:center;column-gap:2mm;row-gap:.4mm}
+.est-doc.briefing-doc .brief-compare-label{grid-area:label;font-size:var(--brief-font)!important;font-weight:800;line-height:1.25}
+.est-doc.briefing-doc .brief-compare-box small{grid-area:note;font-size:7pt!important;line-height:1.25;color:var(--muted)!important}
+.est-doc.briefing-doc .brief-compare-box strong{grid-area:value;font-size:14pt!important;font-weight:850!important;letter-spacing:-.04em;line-height:1.1;white-space:nowrap}
+.est-doc.briefing-doc .brief-compare-box.balance{background:#E7F4EF!important;border-color:var(--green)!important}
+.est-doc.briefing-doc .brief-compare-box.balance :is(.brief-compare-label,strong){color:var(--green)!important}
+.est-doc.briefing-doc .brief-compare-box.investment{background:var(--coral-soft)!important;border-color:var(--coral)!important}
+.est-doc.briefing-doc .brief-compare-box.investment :is(.brief-compare-label,strong){color:var(--coral)!important}
+.est-doc.briefing-doc.brief-tight .brief-compare-box{padding:1.8mm 2.6mm}
+.est-doc.briefing-doc.brief-tight .brief-compare-box strong{font-size:12.5pt!important}
+.est-doc.briefing-doc.brief-extra-tight .brief-compare{margin-top:1.2mm;gap:2mm}
+.est-doc.briefing-doc.brief-extra-tight .brief-compare-box{padding:1.4mm 2.2mm}
+.est-doc.briefing-doc.brief-extra-tight .brief-compare-box strong{font-size:11.5pt!important}
+.est-doc.briefing-doc.brief-extra-tight .brief-compare-box small{font-size:6.5pt!important}

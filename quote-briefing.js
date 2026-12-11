@@ -28,23 +28,34 @@ function render(d){
  if(!old)return;
  const amt=(n,sign='')=>empty?'—':sign+amount(n),price=pre?d.dprice:d.price,room=pre?clean(d.room):roomText(field('ui-room')),tenant=clean(d.biz);
  doc.setAttribute('aria-label',(pre?'분양':'매매')+' 브리핑 견적서'+(empty?' 빈 양식':''));
- const head=node('header','brief-header'),badge=field('ui-badge');if(badge)head.append(node('span','brief-badge',badge));head.append(node('div','brief-kicker','하이탑부동산 · COMMERCIAL PROPERTY'));
- const autoTitle=(room||(!pre?clean(d.biz):'')||'상가')+(pre?' 분양 브리핑 견적서':' 매매 브리핑 견적서');head.append(node('h2','brief-title',field('ui-title')||autoTitle));if(field('ui-description'))head.append(node('p','brief-subtitle',field('ui-description')));doc.append(head);
- const meta=node('div','brief-meta');for(const[label,value]of [[pre?'호실':'층 · 호실',pre?(room||'—'):([d.floor>0?d.floor+'층':d.floor<0?'지하'+(-d.floor)+'층':'',room].filter(Boolean).join(' · ')||'—')],[pre?'분양면적 (평)':'공급면적 (평)',d.supplyPy>0?Number(d.supplyPy).toFixed(2)+' 평':'—'],['전용면적 (평)',d.privPy>0?Number(d.privPy).toFixed(2)+' 평':'—']]){const box=node('div','brief-meta-card');box.append(node('span','',label),node('strong','',value));meta.append(box);}doc.append(meta);
- const priceBox=node('section','brief-price'),ref=Number(field('ui-original-price').replace(/,/g,''))||0;
- if(!empty&&ref>0){const left=node('div','brief-price-old');left.append(node('span','',pre?'기존 분양가':'기존 매매가'),node('s','amount',amount(ref)));if(ref>price)left.append(node('span','arrow','→'),node('span','brief-discount','−'+compact(ref-price)+' 할인'));priceBox.append(left);}
- const current=node('div','brief-price-current');current.append(node('span','',(ref>price&&!empty?'할인 ':'')+(pre?'분양가':'매매가')),node('strong','amount',amt(price)));priceBox.append(current);doc.append(priceBox);
+ // 할인 기준가: '할인 전 가격'(꾸미기)을 적으면 그 값, 비우면 분양 견적서는 원분양가(할인 옵션 사용 시)를 씀
+ const typedRef=Number(field('ui-original-price').replace(/,/g,''))||0,ref=typedRef>0?typedRef:(pre&&d.showDisc&&d.oprice>price?d.oprice:0),discount=!empty&&ref>price?ref-price:0;
+ const head=node('header','brief-header'),badge=field('ui-badge')||(pre&&discount?compact(discount)+' 특별할인':'');if(badge)head.append(node('span','brief-badge',badge));head.append(node('div','brief-kicker','하이탑부동산 · COMMERCIAL PROPERTY'));
+ const autoTitle=(room||(!pre?clean(d.biz):'')||'상가')+(pre?' 분양 브리핑 견적서':' 매매 브리핑 견적서');head.append(node('h2','brief-title',field('ui-title')||autoTitle));const desc=field('ui-description')||(pre&&discount?'분양가 '+compact(ref)+' → '+compact(price):'');if(desc)head.append(node('p','brief-subtitle',desc));doc.append(head);
+ const bizText=pre?field('p-biz'):'',metaItems=[[pre?'호실':'층 · 호실',pre?(room||'—'):([d.floor>0?d.floor+'층':d.floor<0?'지하'+(-d.floor)+'층':'',room].filter(Boolean).join(' · ')||'—')],[pre?'분양면적 (평)':'공급면적 (평)',d.supplyPy>0?Number(d.supplyPy).toFixed(2)+' 평':'—'],['전용면적 (평)',d.privPy>0?Number(d.privPy).toFixed(2)+' 평':'—']];
+ // 업종: 입력했을 때만 칸을 보여줌 (비우면 기존 3칸 그대로)
+ if(bizText)metaItems.push(['업종',bizText]);
+ const meta=node('div','brief-meta'+(metaItems.length===4?' brief-meta-4':''));for(const[label,value]of metaItems){const box=node('div','brief-meta-card');box.append(node('span','',label),node('strong','',value));meta.append(box);}doc.append(meta);
+ const priceBox=node('section','brief-price'+(discount?' has-discount':''));
+ if(discount){const left=node('div','brief-price-old'),line=node('div','brief-price-line');line.append(node('s','amount',amount(ref)),node('span','arrow','→'),node('span','brief-discount','−'+compact(discount)+' 할인'));left.append(node('span','',pre?'기존 분양가':'기존 매매가'),line);priceBox.append(left);}
+ const current=node('div','brief-price-current');current.append(node('span','',(discount?'할인 ':'')+(pre?'분양가':'매매가')),node('strong','amount',amt(price)));priceBox.append(current);doc.append(priceBox);
  const details=node('div','brief-details'),lease=section('임대 조건'),loan=section('대출 조건');row(lease.t,'임대보증금',amt(d.dep));row(lease.t,'월세'+(tenant?' ('+tenant+')':''),amt(d.rent));row(lease.t,'연 임대수익',amt(d.rent*12),'total');row(loan.t,'대출 '+d.lratio+'%',amt(d.loan));row(loan.t,'금리 '+d.rate+'% · 월이자',amt(d.intM));row(loan.t,'연 이자',amt(d.intA),'total');details.append(lease.s,loan.s);doc.append(details);
  const funds=section('필요자금 계산');funds.s.classList.add('brief-funds');const balance=price+(pre?d.vatAmt:0)+d.acqtax-d.dep-d.loan,total=balance-(pre?d.vatAmt:0);
- row(funds.t,pre?'할인 분양가':'매매가',amt(price));if(pre)row(funds.t,'부가세 (100% 환급)',amt(d.vatAmt,'+ '));row(funds.t,'취등록세 4.6%',amt(d.acqtax,'+ '));row(funds.t,'임대보증금',amt(d.dep,'− '),'deduction');row(funds.t,'대출 '+d.lratio+'%',amt(d.loan,'− '),'deduction');
- if(pre){row(funds.t,'잔금 시 필요자금',amt(balance),'subtotal');row(funds.t,'부가세 환급',amt(d.vatAmt,'− '),'deduction');}row(funds.t,'총 소요자금 (취등록세 포함)',amt(total),'total');row(funds.t,'수익률 기준 실투자금 (취등록세 제외)',amt(d.invL),'investment');doc.append(funds.s);
+ row(funds.t,pre?(discount?'할인 분양가':'분양가'):'매매가',amt(price));if(pre)row(funds.t,'부가세 (100% 환급)',amt(d.vatAmt,'+ '));row(funds.t,'취등록세 4.6%',amt(d.acqtax,'+ '));row(funds.t,'임대보증금',amt(d.dep,'− '),'deduction');row(funds.t,'대출 '+d.lratio+'%',amt(d.loan,'− '),'deduction');
+ if(pre){row(funds.t,'부가세 환급',amt(d.vatAmt,'− '),'deduction');row(funds.t,'총 소요자금 (취등록세 포함)',amt(total),'total');
+  // 잔금 시 필요자금과 수익률 기준 실투자금을 나란히 비교 (계산식은 그대로)
+  const compare=node('div','brief-compare');
+  const box=(cls,label,note,value)=>{const b=node('div','brief-compare-box '+cls);b.append(node('span','brief-compare-label',label),node('strong','amount',value),node('small','',note));return b;};
+  compare.append(box('balance','잔금 시 필요자금','부가세·취등록세 포함 · 잔금일 준비 금액',amt(balance)),box('investment','수익률 기준 실투자금','취등록세 제외 · 수익률 계산 기준',amt(d.invL)));
+  funds.s.append(compare);
+ }else{row(funds.t,'총 소요자금 (취등록세 포함)',amt(total),'total');row(funds.t,'수익률 기준 실투자금 (취등록세 제외)',amt(d.invL),'investment');}doc.append(funds.s);
  const cards=node('div','brief-cards');cards.append(card('현금 매입 시','cash',d,'N',empty),card('대출 활용 시','loan',d,'L',empty));doc.append(cards);
  const notes=node('div','brief-notes');notes.append(node('p','','※ 수익률은 1회성 비용인 취등록세를 제외하고 계산했습니다.'));if(pre)notes.append(node('p','','※ 부가세는 사업자 등록 후 100% 환급 · 취등록세는 잔금 시 납부'));notes.append(node('p','','※ 대출 한도·금리는 은행 심사 결과에 따라 달라질 수 있습니다.'));doc.append(notes);
  const pay=old.querySelector('.pay-tbl'),plan=old.querySelector('#fp-area'),hasPlan=plan&&plan.style.display!=='none';
  if(pay||hasPlan){const extras=node('div','brief-options');if(pay){pay.querySelectorAll('.p-num').forEach(td=>{if(/\d$/.test(td.textContent.trim()))td.append(document.createTextNode(' 원'));});extras.append(pay);}if(plan&&!hasPlan)extras.append(plan);if(hasPlan){extras.append(plan);const img=plan.querySelector('img');if(img)img.addEventListener('load',scheduleFit,{once:true});}doc.append(extras);}else if(plan)doc.append(plan);
  const footer=node('footer','brief-footer'),company=node('div');company.append(node('strong','','하이탑부동산'),node('small','','파주·운정 상가·공장·토지 전문'));footer.append(company,node('b','','031-949-8969'));doc.append(footer);
  old.replaceWith(doc);if(old.style.getPropertyValue('--preview-scale'))doc.style.setProperty('--preview-scale',old.style.getPropertyValue('--preview-scale'));fit();scheduleFit();
- window.quoteBriefingData={balanceRequired:balance,totalRequired:total,investment:d.invL,cashInvestment:d.invN,loan:d.loan,annualInterest:d.intA,monthlyInterest:d.intM,annualNet:d.paL,annualRent:d.rent*12,tax:d.acqtax,yieldCash:d.yN,yieldLoan:d.yL,discount:ref>price?ref-price:0};
+ window.quoteBriefingData={balanceRequired:balance,totalRequired:total,investment:d.invL,cashInvestment:d.invN,loan:d.loan,annualInterest:d.intA,monthlyInterest:d.intM,annualNet:d.paL,annualRent:d.rent*12,tax:d.acqtax,yieldCash:d.yN,yieldLoan:d.yL,discount:discount};
 }
 const renderName=pre?'renderPresale':'renderSale',before=window[renderName];window[renderName]=function(d){before(d);render(d);};
 document.querySelector('.reset-button').addEventListener('click',()=>{if(id('ui-room'))id('ui-room').value='';(pre?window.calculatePresale:window.calculateSale)();});
