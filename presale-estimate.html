@@ -55,7 +55,7 @@
           </div>
           <div class="ig">
             <label>호실</label>
-            <div class="iw"><input type="text" id="p-room" placeholder="예: 101호"></div>
+            <div class="iw"><input type="text" id="p-room" placeholder="예: 401"></div>
           </div>
           <div class="ig">
             <label>업종</label>
@@ -506,9 +506,17 @@ document.querySelectorAll('input[name="p-mid-cnt"]').forEach(r => {
   });
 });
 
+/* 호실 표기: 숫자로 끝나면 '호'를 붙여 보여줌 (401 → 401호, 401호는 그대로). 입력값 자체는 바꾸지 않음 */
+function formatRoomLabel(value) {
+  const s = String(value == null ? '' : value).normalize('NFKC').trim();
+  if (!s) return '';
+  return /\d$/.test(s) ? s + '호' : s;
+}
+window.formatRoomLabel = formatRoomLabel;
+
 function calculatePresale() {
   const loc      = $('p-loc').value.trim()  || '-';
-  const room     = $('p-room').value.trim() || '-';
+  const room     = formatRoomLabel($('p-room').value) || '-';
   const biz      = $('p-biz').value.trim()  || '-';
   const floor    = parseFloat($('p-floor').value) || 0;
   const supplyM2 = parseFloat($('p-supply-m2').value) || 0;
@@ -914,7 +922,7 @@ function resetFloorPlan() {
 <script src="./quote-floor-data.js?v=20261211-fl2"></script>
 <script src="https://hitoputube-creator.github.io/haitop-realty-system/assets/js/floor-plan-masks.js?v=20261210-masks1"></script>
 <script src="https://hitoputube-creator.github.io/haitop-realty-system/assets/js/floor-plan-highlight.js?v=20261211-hl1"></script>
-<script src="./quote-floor-ui.js?v=20261211-fl5"></script>
+<script src="./quote-floor-ui.js?v=20261211-room1"></script>
 <script src="./quote-register-ui.js?v=20261210-register2"></script>
 </body>
 </html>
