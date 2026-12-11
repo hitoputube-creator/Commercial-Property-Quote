@@ -72,8 +72,10 @@ function floorKeys(label) {
 function roomFloor(unit) {
   const s = String(unit && unit['호수'] || '').trim();
   const b = s.match(/^[Bb](\d+)/); if (b) return 'B' + Math.floor(Number(b[1]) / 100 || Number(b[1]));
-  const n = s.match(/^(\d+)/); if (!n) return '';
-  const v = Number(n[1]); return String(v >= 100 ? Math.floor(v / 100) : v);
+  const n = s.match(/^(\d+)/); const v = n ? Number(n[1]) : 0;
+  if (v >= 100) return String(Math.floor(v / 100));
+  const f = unit && unit['층'] != null ? floorKeys(String(unit['층'])) : []; if (f.length) return f[0];
+  return n ? String(v) : '';
 }
 function values(unit, mode) {
   const u = unit || {}, src = [];

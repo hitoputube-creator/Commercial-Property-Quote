@@ -66,3 +66,8 @@
 .qf-busy .qf-stage{pointer-events:none;opacity:.7}
 .qf-suggestions .qf-all-units{background:#F6F7F3;font-size:12px;color:#3A4858}
 @media print{.qf-toast{display:none!important}}
+
+.qf-floor-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.qf-floor-chips[hidden]{display:none}
+.qf-floor-chips .qf-chip{min-height:30px;padding:4px 10px;border-radius:999px}
+.qf-selectors{grid-template-columns:1fr}
