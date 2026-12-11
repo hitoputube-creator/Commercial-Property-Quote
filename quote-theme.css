@@ -52,7 +52,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible {
 .section-icon svg,svg.section-icon { width:16px; height:16px; stroke-width:1.8; }
 .field-grid { gap:12px; }
 .property-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-#mode-presale .property-grid { grid-template-columns:minmax(0,1.65fr) minmax(0,.75fr) minmax(0,1fr) minmax(0,.65fr); }
+#mode-presale .property-grid { grid-template-columns:minmax(0,1.65fr) minmax(0,.65fr) minmax(0,.75fr) minmax(0,1fr); } /* 빌딩명 → 층수 → 호실 → 업종 */
 .area-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .finance-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .finance-grid>.price-field,.finance-grid>.price-field.full-field { grid-column:span 2; }

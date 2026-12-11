@@ -31,7 +31,7 @@
     const section=el('details','input-section option-card card'), summary=el('summary'); summary.append(el('span','section-number',number),icon(iconName),document.createTextNode(title),el('span','option-chevron','⌄'));
     const body=el('div','option-body'); section.append(summary,body); stack.append(section); return {section,body};
   }
-  card('01','매물 정보',presale?['p-loc','p-room','p-biz','p-floor']:['i-biz','i-floor'],'building-2','property-grid');
+  card('01','매물 정보',presale?['p-loc','p-floor','p-room','p-biz']:['i-biz','i-floor'],'building-2','property-grid');
   const area=card('02','면적',[prefix+'supply-m2',prefix+'priv-m2'],'ruler','area-grid');
   const areaFields=[];
   [['supply-m2','공급(㎡)'],['supply-py','공급(평)'],['priv-m2','전용(㎡)'],['priv-py','전용(평)']].forEach(([suffix,labelText]) => {
