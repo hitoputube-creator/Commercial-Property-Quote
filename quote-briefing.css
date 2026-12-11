@@ -599,7 +599,9 @@
     box-shadow: 0 2mm 7mm #17302B1F;
   }
 }
-@page { size: A4 portrait; margin: 0; }
+/* 2026-12-11: 인쇄 시 아래쪽 잘림 방지. 기본 여백 그대로 A4 한 장에 들어가도록
+   종이 여백 10mm·8mm를 두고, 문서는 화면과 같은 배치로 92% 축소해 인쇄합니다. */
+@page { size: A4 portrait; margin: 10mm 8mm; }
 @media print {
   /* The old print sheet forces every ancestor to 180mm. Undo that only
      for ancestors of the new briefing, leaving the editor/screen untouched. */
@@ -696,3 +698,27 @@
 .est-doc.briefing-doc.brief-extra-tight .brief-compare-box{padding:1.4mm 2.2mm}
 .est-doc.briefing-doc.brief-extra-tight .brief-compare-box strong{font-size:11.5pt!important}
 .est-doc.briefing-doc.brief-extra-tight .brief-compare-box small{font-size:6.5pt!important}
+
+/* 2026-12-11: 인쇄 전용. 화면 배치(210mm×296.5mm)는 그대로 두고 인쇄할 때만
+   92%로 줄여 여백 안(194mm×277mm)에 푸터까지 넉넉히 들어가게 합니다.
+   배경 그래픽을 꺼도 박스 색이 나오도록 print-color-adjust를 유지합니다. */
+@media print {
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  :is(.container, .quote-layout, .result-column, .est-pane):has(.est-doc.briefing-doc) {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  .est-doc.briefing-doc {
+    zoom: .92 !important;
+    margin: 0 auto !important;
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  .est-doc.briefing-doc,
+  .est-doc.briefing-doc * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+}
