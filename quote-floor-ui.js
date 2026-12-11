@@ -38,7 +38,7 @@ const floorInput=el('input');floorInput.id='qf-floor';floorInput.type='text';flo
 const floorList=el('datalist');floorList.id='qf-floor-options';
 const roomSelect=el('select');roomSelect.id='qf-room';roomSelect.append(new Option('호실 선택',''));
 const selectors=el('div','qf-selectors');const floorField=field('도면 층',floorInput);floorField.style.display='none';floorField.setAttribute('aria-hidden','true');selectors.append(floorField,floorList,field('자료실 호실',roomSelect));property.append(selectors);
-const floorId=prefix+'floor',floorChips=el('div','qf-floor-chips');floorChips.setAttribute('role','group');floorChips.setAttribute('aria-label','자료실 층 선택');$(floorId)?.closest('.ig')?.append(floorChips);
+const floorId=prefix+'floor',floorChips=el('div','qf-floor-chips');floorChips.setAttribute('role','group');floorChips.setAttribute('aria-label','자료실 층 선택');/* 층 선택 버튼은 호실 입력 시 층수 자동 입력으로 대체되어 화면에 붙이지 않습니다. */
 const toKey=v=>{const s=String(v==null?'':v).trim(),n=Number(s);return s===''||!Number.isFinite(n)||n===0?'':n<0?'B'+(-n):String(n);};const toNum=k=>/^B/i.test(k)?-Number(String(k).replace(/^B/i,'')):k;let floorSync=0;
 const sortKeys=a=>a.sort((x,y)=>{const f=k=>/^B/i.test(k)?-Number(k.slice(1)):Number(k);return f(x)-f(y);});
 function renderChips(){floorChips.replaceChildren();Array.from(floorList.options).forEach(o=>{const k=o.value,b=button(/^B/i.test(k)?'지하'+k.slice(1)+'층':k+'층',()=>setFloor(k),'qf-chip');b.setAttribute('aria-pressed',String(sameKey(k,state.floorKey)));floorChips.append(b);});floorChips.hidden=!floorChips.children.length;}
