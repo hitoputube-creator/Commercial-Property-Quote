@@ -750,3 +750,7 @@
 .est-doc.briefing-doc.brief-tight .brief-compare-box.balance strong{font-size:14pt!important}
 .est-doc.briefing-doc.brief-extra-tight .brief-compare-box.balance strong{font-size:12.5pt!important}
 .est-doc.briefing-doc.brief-extra-tight .brief-compare-box.balance small{font-size:6.6pt!important}
+.est-doc.briefing-doc .brief-compare-box.balance{grid-template-areas:"label value" "note note"!important;row-gap:.8mm!important}
+.est-doc.briefing-doc .brief-compare-box.balance strong{white-space:nowrap!important}
+.est-doc.briefing-doc .brief-compare-box.balance strong *{white-space:nowrap!important}
+.est-doc.briefing-doc .brief-compare-box.balance small{border-top:.25mm solid rgba(255,255,255,.35);padding-top:.8mm}
