@@ -31,6 +31,7 @@ function resetResource(){resetAutoPrice(true);resourceToken++;state.resource=nul
 const property=document.querySelector('.property-grid');if(!property)return;
 let building=$(pre?'p-loc':'ui-location');
 if(!building){building=el('input');building.id='qf-building';building.type='text';building.placeholder='건물명 또는 소재지';const g=el('div','ig qf-building-field'),lab=el('label','','소재지 · 건물');lab.htmlFor=building.id;const iw=el('div','iw');iw.append(building);g.append(lab,iw);property.prepend(g);}
+if(!pre){/* 2026-12-12: 매매 01 매물 정보를 분양과 같은 두 줄로 맞춤 — 1줄 소재지·건물 / 층수 / 호실 / 업종, 2줄 자료실 호실 */const bg=building.closest('.ig'),fl=$('i-floor')?.closest('.ig'),rm=$('ui-room')?.closest('.ig'),bz=$('i-biz')?.closest('.ig');if(bg&&fl&&bz){property.classList.add('qf-sale-row');property.prepend(bg);bg.after(fl);if(rm)fl.after(rm);(rm||fl).after(bz);}}
 building.setAttribute('aria-label','소재지 · 건물 검색 또는 직접 입력');building.setAttribute('autocomplete','off');building.setAttribute('role','combobox');building.setAttribute('aria-autocomplete','list');building.setAttribute('aria-expanded','false');
 const suggestions=el('div','qf-suggestions');suggestions.id='qf-building-options';suggestions.hidden=true;suggestions.setAttribute('role','listbox');suggestions.setAttribute('aria-label','내 사무실 건물 검색 결과');building.setAttribute('aria-controls',suggestions.id);building.parentElement.append(suggestions);
 const searchStatus=el('p','qf-help');building.closest('.ig')?.append(searchStatus);
@@ -151,10 +152,11 @@ origEl?.addEventListener('input',()=>{if(filling)return;origTouched=true;autoOri
 document.querySelector('.reset-button')?.addEventListener('click',()=>{autoOrig=false;libPrice=null;origTouched=false;autoNote.hidden=true;});
 function calculate(){const fn=window[pre?'calculatePresale':'calculateSale'];if(typeof fn==='function')fn();else renderDocument();}
 function fill(id,value,events=true){const node=$(id);if(!node)return;node.value=value==null?'':String(value);if(events){node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));}}
+/* 2026-12-12: 자료실 면적(m²·평)은 소수점 둘째 자리까지만 입력칸에 표시 */function area2(key,val){if(!/^(supply|exclusive)(M2|Py)$/.test(key)||String(val).trim()==='')return val;const n=Number(val);return Number.isFinite(n)?n.toFixed(2):val;}
 function fillUnit(unit){resetAutoPrice(false);filling++;state.unit=unit;const v=values(unit);const ids={price:pre?'p-oprice':'i-price',deposit:prefix+'deposit',rent:prefix+'rent',supplyM2:prefix+'supply-m2',supplyPy:prefix+'supply-py',exclusiveM2:prefix+'priv-m2',exclusivePy:prefix+'priv-py'};
- for(const [key,id]of Object.entries(ids)){const n=$(id);if(!n)continue;const val=v[key];fill(id,val==null?'':(['price','deposit','rent'].includes(key)?Number(val).toLocaleString('ko-KR',{maximumFractionDigits:2}):val));}
+ for(const [key,id]of Object.entries(ids)){const n=$(id);if(!n)continue;const val=v[key];fill(id,val==null?'':(['price','deposit','rent'].includes(key)?Number(val).toLocaleString('ko-KR',{maximumFractionDigits:2}):area2(key,val)));}
  // Area sync listeners are unchanged; restore both supplied dimensions after their events.
- for(const k of ['supplyM2','supplyPy','exclusiveM2','exclusivePy'])if(v[k]!=null)fill(ids[k],v[k],false);
+ for(const k of ['supplyM2','supplyPy','exclusiveM2','exclusivePy'])if(v[k]!=null)fill(ids[k],area2(k,v[k]),false);
  fill(pre?'p-room':'ui-room',v.room||'');fill(prefix+'biz',v.biz||'');fill(prefix+'floor',/^B/i.test(state.floorKey)?-Number(state.floorKey.replace(/^B/i,'')):state.floorKey);
  const sources=Array.isArray(v.sources)?v.sources.join(' · '):'';for(const id of [ids.price,ids.deposit,ids.rent]){const n=$(id);if(!n)continue;let note=n.closest('.ig')?.querySelector('.qf-source');if(!note){note=el('small','qf-source');n.closest('.ig')?.append(note);}note.textContent=sources?'원자료: '+sources:'원자료 필드 미확인';}
  filling--;libPrice=(Number(String(ids.price?$(ids.price)?.value:'').replace(/[^\d]/g,''))||null);origTouched=!!origEl?.value.trim();state.position=positionOf(unit);expectedPosition=json(state.position);history=[];state.dirty=false;draw();calculate();}

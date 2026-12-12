@@ -104,3 +104,8 @@
 .qf-biz-switch button[aria-pressed="true"]{background:#0F7B5C;border-color:#0F7B5C;color:#fff}
 .qf-biz-switch-note{color:#6B7280;font-size:12px}
 @media print{.qf-biz-switch{display:none!important}}
+
+/* 2026-12-12: 매매 01 매물 정보 — 분양과 같은 칸 비율(빌딩명 → 층수 → 호실 → 업종) */
+.property-grid.qf-sale-row{grid-template-columns:minmax(0,1.65fr) minmax(0,.65fr) minmax(0,.75fr) minmax(0,1fr)}
+.property-grid.qf-sale-row .qf-building-field{grid-column:auto}
+@media (max-width:600px){.property-grid.qf-sale-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
