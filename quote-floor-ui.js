@@ -78,6 +78,13 @@ const pageHead=el('header','qf-page-header'),pageTitle=el('h2'),pageRoom=el('p')
 const pageBody=el('div','qf-page-body'),pageCanvas=el('div','qf-page-canvas'),pageImage=el('img');pageImage.alt='고객 전달용 평면도';const pageOverlay=svgNode('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});pageOverlay.classList.add('qf-overlay');pageCanvas.append(pageImage,pageOverlay);pageBody.append(pageCanvas);
 const pageFoot=el('footer','qf-page-footer','하이탑부동산 / 031-949-8969');page.append(pageHead,pageBody,pageFoot);
 const pane=document.querySelector('.est-pane');pane.after(page);
+// 2026-12-12: 평면도 업종 표시를 소장님이 직접 고르는 전환 버튼(화면에만, 인쇄·이미지에는 안 찍힘). 처음엔 자동 판단.
+const bizBar=el('div','qf-biz-switch no-print');bizBar.setAttribute('role','group');bizBar.setAttribute('aria-label','평면도 업종 표시 방식');bizBar.hidden=true;
+const bizBarLabel=el('span','qf-biz-switch-label','평면도 업종 표시');const bizBoxBtn=el('button','','업종 박스'),bizNumBtn=el('button','','번호표');[bizBoxBtn,bizNumBtn].forEach(b=>{b.type='button';});
+const bizBarNote=el('small','qf-biz-switch-note','');bizBar.append(bizBarLabel,bizBoxBtn,bizNumBtn,bizBarNote);page.before(bizBar);
+let bizManual=null,bizManualKey='';const bizKey=()=>building.value.trim()+'|'+(state.floorKey||'');
+bizBoxBtn.addEventListener('click',()=>{bizManual='box';bizManualKey=bizKey();renderDocument();});
+bizNumBtn.addEventListener('click',()=>{bizManual='num';bizManualKey=bizKey();renderDocument();});
 function setDirty(){state.dirty=true;draw();renderDocument();}
 
 const round2=v=>Math.round(v*100)/100;
@@ -101,21 +108,36 @@ function currentHighlight(){return hlApi().normalizeStyle(state.floor?hlLocal:hl
 function roomLabel(){const v=$(pre?'p-room':'ui-room')?.value||'';return typeof window.formatRoomLabel==='function'?window.formatRoomLabel(v):v;}
 function addPosition(target,pos,label,selected=false){const api=hlApi(),host=target.parentElement;host?.querySelectorAll(':scope > [data-fph-badge]').forEach(n=>n.remove());if(!pos)return;const style=currentHighlight(),attrs=api.polygonAttrs(pos,style);if(!attrs)return;const shape=svgNode('polygon',attrs);if(selected)shape.classList.add('qf-selected');target.append(shape);if(style.label&&label&&host)host.insertAdjacentHTML('beforeend',api.badgeHtml(pos,label,{fontSize:target===overlay?'9.5px':'2.9mm'}));}
 function bizCenter(pos){if(isFinite(Number(pos?.x))&&isFinite(Number(pos?.y)))return {x:clamp(pos.x),y:clamp(pos.y)};let pts=null;try{pts=hlApi().points(pos);}catch{}if(!pts||!pts.length)return null;const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return {x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2};}
-function bizBox(host,pos,text){const c=bizCenter(pos);if(!c)return;const t=el('span','qf-industry-box',text);t.setAttribute('aria-hidden','true');t.style.left=c.x+'%';t.style.top=c.y+'%';host.append(t);}
+function bizBox(host,pos,text){const c=bizCenter(pos);if(!c)return;const t=el('span','qf-industry-box',text);t.setAttribute('aria-hidden','true');t.style.left=c.x+'%';t.style.top=c.y+'%';host.append(t);return t;}
+// 2026-12-12 소장님 요청: 월드스퀘어처럼 가로폭이 좁아 업종 박스가 서로 겹치면, 인쇄용 평면도는
+// 칸 안에 작은 번호만 찍고 평면도 아래에 '번호 · 호수 · 업종' 표를 붙임. 안 겹치는 건물은 지금처럼 박스 그대로.
+function bizLegendReset(){pageBody.classList.remove('qf-legend-mode');pageBody.style.removeProperty('--qf-plan-h');pageBody.querySelectorAll(':scope > .qf-biz-legend').forEach(n=>n.remove());pageCanvas.querySelectorAll(':scope > .qf-biz-num').forEach(n=>n.remove());}
+function bizCrowded(host,list){const hr=host.getBoundingClientRect();if(!hr.width||!hr.height)return false;const live=list.filter(e=>e.el),rs=live.map(e=>e.el.getBoundingClientRect());if(rs.some(r=>!r.width))return false;for(let i=0;i<rs.length;i++){const r=rs[i];if(r.left<hr.left-1||r.right>hr.right+1)return true;
+  // 칸보다 박스가 훨씬 넓으면(30% 넘게) 칸을 넘은 것으로 봄
+  if(Array.isArray(live[i].pos?.points)){let pts=null;try{pts=hlApi().points(live[i].pos);}catch{}if(pts&&pts.length){const xs=pts.map(p=>p.x),w=(Math.max(...xs)-Math.min(...xs))/100*hr.width;if(w>0&&r.width>w*1.3)return true;}}for(let j=0;j<i;j++){const o=rs[j];if(r.left<o.right-1&&o.left<r.right-1&&r.top<o.bottom-1&&o.top<r.bottom-1)return true;}}return false;}
+function bizNumbers(host,list){host.querySelectorAll(':scope > .qf-industry-box').forEach(n=>n.remove());const fmt=v=>{const t=String(v||'').trim();return t&&typeof window.formatRoomLabel==='function'?window.formatRoomLabel(t):t;};
+ const rows=list.filter(e=>bizCenter(e.pos)).sort((a,b)=>String(a.room).localeCompare(String(b.room),'ko',{numeric:true}));if(!rows.length)return;
+ const legend=el('ol','qf-biz-legend');legend.setAttribute('aria-label','호실별 업종');
+ rows.forEach((e,i)=>{const c=bizCenter(e.pos),no=String(i+1);const dot=el('span','qf-biz-num'+(e.own?' own':''),no);dot.setAttribute('aria-hidden','true');dot.style.left=c.x+'%';dot.style.top=c.y+'%';host.append(dot);
+  const li=el('li',e.own?'own':'');li.append(el('span','qf-biz-num'+(e.own?' own':''),no),el('span','qf-biz-text',[fmt(e.room),e.biz].filter(Boolean).join(' · ')));if(e.own)li.append(el('small','qf-biz-tag','견적 호실'));legend.append(li);});
+ const cols=rows.length>6?3:2,lines=Math.ceil(rows.length/cols);legend.style.setProperty('--qf-legend-cols',cols);
+ pageBody.classList.add('qf-legend-mode');pageBody.style.setProperty('--qf-plan-h',Math.max(90,205-(lines*8.5+10))+'mm');pageBody.append(legend);}
 function paint(target,editing){target.replaceChildren();if(!window.FloorPlanMasks)throw new Error('도면 가리기 공통 모듈을 불러오지 못했습니다. 새로고침해 주세요.');window.FloorPlanMasks.appendTo(target,state.masks,{selectedIndex:editing?state.selected:-1,selectedClass:'qf-selected'});
  // Only industry text is projected from other rooms. No raw room data enters the SVG.
  // 2026-12-12: 업종은 늘어나지 않게 SVG 대신 도면 위 HTML 색깔 박스로 표시
  const bizHost=target.parentElement;bizHost?.querySelectorAll(':scope > .qf-industry-box').forEach(n=>n.remove());
- state.units.filter(u=>u!==state.unit&&sameKey(keyOf(u),state.floorKey)).forEach(u=>{const pos=positionOf(u),biz=String(values(u).biz||'');if(!pos||!biz||!bizHost)return;bizBox(bizHost,pos,biz);});
+ const bizList=[];state.units.filter(u=>u!==state.unit&&sameKey(keyOf(u),state.floorKey)).forEach(u=>{const pos=positionOf(u),v=values(u),biz=String(v.biz||'');if(!pos||!biz||!bizHost)return;bizList.push({pos,biz,room:v.room||'',own:false,el:bizBox(bizHost,pos,biz)});});
  // 2026-12-12: 견적 호실(예: 404호)도 입력한 업종을 같은 초록 박스로 표시
- {const own=($(prefix+'biz')?.value||'').trim()||String(state.unit?values(state.unit).biz||'':'').trim();if(state.position&&own&&bizHost)bizBox(bizHost,state.position,own);}
+ {const own=($(prefix+'biz')?.value||'').trim()||String(state.unit?values(state.unit).biz||'':'').trim();if(state.position&&own&&bizHost)bizList.push({pos:state.position,biz:own,room:roomLabel(),own:true,el:bizBox(bizHost,state.position,own)});}
+ if(target===pageOverlay){bizLegendReset();if(bizManual&&bizManualKey!==bizKey())bizManual=null;const auto=!!bizHost&&bizCrowded(bizHost,bizList),useNum=bizManual?bizManual==='num':auto;if(useNum&&bizHost)bizNumbers(bizHost,bizList);
+  bizBar.hidden=!bizList.length;bizBoxBtn.setAttribute('aria-pressed',String(!useNum));bizNumBtn.setAttribute('aria-pressed',String(useNum));bizBarNote.textContent=bizManual?'직접 선택함':'자동 선택'+(auto?' (박스가 겹쳐 번호표)':'');}
  addPosition(target,state.position,roomLabel(),editing&&state.selected===-2);
  if(editing&&state.vertices.length){target.append(svgNode('polyline',{points:state.vertices.map(p=>p.x+','+p.y).join(' '),class:'qf-draft'}));state.vertices.forEach(p=>target.append(svgNode('circle',{cx:p.x,cy:p.y,r:.65,class:'qf-vertex'})));}}
 function draw(){saveMaskBtn.textContent=saving&&savingKind==='masks'?'저장 중…':'가리기 저장';savePositionBtn.textContent=saving&&savingKind==='position'?'저장 중…':'호실 표시 저장';root.classList.toggle('qf-busy',saving);root.setAttribute('aria-busy',String(saving));[building,floorInput,roomSelect,connectBtn].forEach(n=>{n.disabled=saving;});customerInput.disabled=!state.floor||saving;const has=!!state.url;stageWrap.hidden=!has;empty.hidden=has;warning.hidden=!has||state.clean;toolbar.querySelectorAll('[data-tool]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.tool===state.tool));b.disabled=!readyImage||saving;});finishBtn.disabled=state.vertices.length<3||saving;undoBtn.disabled=(!history.length&&!state.vertices.length)||saving;deleteBtn.disabled=state.selected===-1||saving;saveMaskBtn.disabled=!state.floor||!state.dirty||saving;savePositionBtn.disabled=!state.floor||!state.unit||!state.dirty||saving;cleanBtn.disabled=!state.floor||state.clean||state.dirty||saving;dirtyNote.textContent=state.dirty?'저장하지 않은 편집 내용이 있습니다.':'도면 편집은 저장 버튼을 눌러야 자료실에 반영됩니다.';paint(overlay,true);}
 function renderDocument(){const doc=pane.querySelector('.briefing-doc');if(doc){let line=doc.querySelector('.qf-location-line');const text=[building.value.trim(),state.floorKey?state.floorKey+'층':''].filter(Boolean).join(' · ');if(text){if(!line){line=el('p','qf-location-line');const head=doc.querySelector('.brief-header');head?.insertBefore(line,head.querySelector('.brief-subtitle'));}line.textContent=text;}else line?.remove();doc.querySelectorAll('#fp-area').forEach(n=>{n.hidden=true;n.style.display='none';});}
- const has=!!state.url&&readyImage;page.hidden=!has;document.documentElement.classList.toggle('qf-has-plan',has);if(!has)return;pageTitle.textContent=(building.value.trim()||'건물')+' '+(state.floorKey||'')+'층 평면도';pageRoom.textContent=roomLabel();if(pageImage.getAttribute('src')!==state.url)pageImage.src=state.url;pageCanvas.style.aspectRatio=image.naturalWidth+' / '+image.naturalHeight;pageCanvas.style.setProperty('--qf-ratio',String(image.naturalWidth/image.naturalHeight));paint(pageOverlay,false);scalePage();}
+ const has=!!state.url&&readyImage;page.hidden=!has;if(!has)bizBar.hidden=true;document.documentElement.classList.toggle('qf-has-plan',has);if(!has)return;pageTitle.textContent=(building.value.trim()||'건물')+' '+(state.floorKey||'')+'층 평면도';pageRoom.textContent=roomLabel();if(pageImage.getAttribute('src')!==state.url)pageImage.src=state.url;pageCanvas.style.aspectRatio=image.naturalWidth+' / '+image.naturalHeight;pageCanvas.style.setProperty('--qf-ratio',String(image.naturalWidth/image.naturalHeight));paint(pageOverlay,false);scalePage();}
 function scalePage(){if(page.hidden)return;const width=pane.clientWidth||page.parentElement.clientWidth;const scale=Math.min(1,Math.max(.1,width/(210*96/25.4)));page.style.setProperty('--qf-page-scale',scale);}
-window.addEventListener('resize',scalePage);window.addEventListener('beforeprint',renderDocument);
+window.addEventListener('resize',scalePage);window.addEventListener('beforeprint',renderDocument);window.QuoteFloorRefresh=renderDocument;
 const renderName=pre?'renderPresale':'renderSale',originalRender=window[renderName];if(typeof originalRender==='function'){window[renderName]=function(){const result=originalRender.apply(this,arguments);renderDocument();return result;};}
 // ---- 할인 전 가격 자동 입력 (표시용 · 계산 미반영) ----
 const origEl=$('ui-original-price'),priceEl=$(pre?'p-oprice':'i-price');

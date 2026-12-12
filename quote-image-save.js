@@ -49,12 +49,15 @@
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
   }
   async function saveImages(btn) {
+    if (typeof window.QuoteFloorRefresh === 'function') { try { window.QuoteFloorRefresh(); } catch (_) {} }
     var list = pages();
     if (!list.length) { alert('저장할 견적서가 없습니다.'); return; }
     var label = baseLabel;
     btn.disabled = true; btn.lastChild.nodeValue = '이미지 만드는 중…';
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      // 평면도 업종 표시(박스/번호표)를 지금 화면 기준으로 다시 맞춘 뒤 찍습니다.
+      if (typeof window.QuoteFloorRefresh === 'function') { try { window.QuoteFloorRefresh(); } catch (_) {} }
       var lib = await loadLib();
       var fontCSS = '';
       try { fontCSS = await lib.getFontEmbedCSS(list[0].node); } catch (_) { fontCSS = ''; }

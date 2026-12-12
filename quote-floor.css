@@ -79,3 +79,28 @@
   color:#fff;background:#0F7B5C;border:1.5px solid #fff;border-radius:5px;padding:3px 8px;box-shadow:0 1px 3px rgba(0,0,0,.25);
   -webkit-print-color-adjust:exact;print-color-adjust:exact}
 .qf-page-canvas .qf-industry-box{font-size:11pt;border-width:.4mm;border-radius:1.4mm;padding:.8mm 2.6mm}
+
+/* 2026-12-12 소장님 요청: 업종 박스가 겹치는 좁은 평면도(예: 월드스퀘어)는 그 장 전체를 번호표로.
+   칸에는 작은 번호, 평면도 아래에 '번호 · 호수 · 업종' 표. 안 겹치는 건물은 위의 박스 그대로 */
+.qf-biz-num{position:absolute;z-index:2;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  width:6.2mm;height:6.2mm;border-radius:50%;background:#0F7B5C;color:#fff;border:.4mm solid #fff;box-shadow:0 .3mm .9mm rgba(0,0,0,.3);pointer-events:none;
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:10pt;font-weight:800;line-height:1;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qf-biz-num.own{background:#E23B2E}
+.qf-page-body.qf-legend-mode{flex-direction:column;justify-content:center;gap:4mm}
+.qf-page-body.qf-legend-mode .qf-page-canvas{width:min(100%,calc(var(--qf-plan-h,205mm) * var(--qf-ratio,1)));flex:none}
+.qf-biz-legend{list-style:none;margin:0;padding:3mm 4mm;width:100%;box-sizing:border-box;flex:none;display:grid;grid-template-columns:repeat(var(--qf-legend-cols,2),minmax(0,1fr));gap:2mm 5mm;
+  border:1px solid #E3E7E5;border-radius:2mm;background:#F5F9F7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qf-biz-legend li{display:flex;align-items:center;gap:2mm;min-width:0;color:#17302B;line-height:1.3;
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:11pt;font-weight:700}
+.qf-biz-legend li .qf-biz-num{position:static;transform:none;flex:none;box-shadow:none}
+.qf-biz-legend .qf-biz-text{min-width:0;overflow-wrap:anywhere}
+.qf-biz-legend li.own{color:#B3261E}
+.qf-biz-legend .qf-biz-tag{flex:none;font-size:8pt;font-weight:800;color:#fff;background:#E23B2E;border-radius:1mm;padding:.3mm 1.5mm}
+.qf-biz-switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px auto 0;max-width:210mm;font-size:13px;color:#17302B}
+.qf-biz-switch[hidden]{display:none}
+.qf-biz-switch-label{font-weight:800;margin-right:2px}
+.qf-biz-switch button{min-height:32px;padding:4px 12px;border-radius:999px;border:1.5px solid #17302B;background:#fff;color:#17302B;font:inherit;font-weight:750;cursor:pointer}
+.qf-biz-switch button[aria-pressed="true"]{background:#0F7B5C;border-color:#0F7B5C;color:#fff}
+.qf-biz-switch-note{color:#6B7280;font-size:12px}
+@media print{.qf-biz-switch{display:none!important}}
