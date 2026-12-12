@@ -754,3 +754,13 @@
 .est-doc.briefing-doc .brief-compare-box.balance strong{white-space:nowrap!important}
 .est-doc.briefing-doc .brief-compare-box.balance strong *{white-space:nowrap!important}
 .est-doc.briefing-doc .brief-compare-box.balance small{border-top:.25mm solid rgba(255,255,255,.35);padding-top:.8mm}
+/* 2026-12-12 소장님 요청: 필요자금 표에 9줄 전부(예전 인쇄본 순서). 표 안의 잔금 시 필요자금·총 소요자금·실투자금은 글자 색으로만 강조. 아래 초록 박스는 그대로 */
+.est-doc.briefing-doc .brief-funds .brief-table tr.key>:is(th,td){font-weight:850!important}
+.est-doc.briefing-doc .brief-funds .brief-table tr.key td,
+.est-doc.briefing-doc .brief-funds .brief-table tr.key td .amount{font-size:calc(var(--brief-body) + 1pt)!important;letter-spacing:-.02em}
+.est-doc.briefing-doc .brief-funds .brief-table tr.key-balance>:is(th,td),
+.est-doc.briefing-doc .brief-funds .brief-table tr.key-balance .amount,
+.est-doc.briefing-doc .brief-funds .brief-table tr.key-total>:is(th,td),
+.est-doc.briefing-doc .brief-funds .brief-table tr.key-total .amount{color:var(--green)!important}
+.est-doc.briefing-doc .brief-funds .brief-table tr.key-invest>:is(th,td),
+.est-doc.briefing-doc .brief-funds .brief-table tr.key-invest .amount{color:var(--coral)!important}
