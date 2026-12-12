@@ -11,7 +11,7 @@
   var root = document.documentElement;
   root.classList.add('qg-checking');
   var css = document.createElement('style');
-  css.textContent = 'html.qg-checking body,html.qg-locked body>*:not(#qg-lock){visibility:hidden!important}'
+  css.textContent = 'html.qg-checking body{visibility:hidden!important}html.qg-locked body>*:not(#qg-lock){display:none!important}'
     + 'html.qg-locked body{visibility:visible!important;overflow:hidden!important}'
     + '#qg-lock{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#F6F7F3;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17302B}'
     + '#qg-lock .qg-card{width:min(420px,100%);background:#fff;border:1px solid #E2E5DF;border-radius:16px;box-shadow:0 10px 30px rgba(23,48,43,.12);overflow:hidden;text-align:center}'
