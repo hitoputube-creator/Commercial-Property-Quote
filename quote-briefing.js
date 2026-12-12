@@ -42,11 +42,11 @@ function render(d){
  const details=node('div','brief-details'),lease=section('임대 조건'),loan=section('대출 조건');row(lease.t,'임대보증금',amt(d.dep));row(lease.t,'월세'+(tenant?' ('+tenant+')':''),amt(d.rent));row(lease.t,'연 임대수익',amt(d.rent*12),'total');row(loan.t,'대출 '+d.lratio+'%',amt(d.loan));row(loan.t,'금리 '+d.rate+'% · 월이자',amt(d.intM));row(loan.t,'연 이자',amt(d.intA),'total');details.append(lease.s,loan.s);doc.append(details);
  const funds=section('필요자금 계산');funds.s.classList.add('brief-funds');const balance=price+(pre?d.vatAmt:0)+d.acqtax-d.dep-d.loan,total=balance-(pre?d.vatAmt:0);
  row(funds.t,pre?(discount?'할인 분양가':'분양가'):'매매가',amt(price));if(pre)row(funds.t,'부가세 (100% 환급)',amt(d.vatAmt,'+ '));row(funds.t,'취등록세 4.6%',amt(d.acqtax,'+ '));row(funds.t,'임대보증금',amt(d.dep,'− '),'deduction');row(funds.t,'대출 '+d.lratio+'%',amt(d.loan,'− '),'deduction');
- if(pre){row(funds.t,'부가세 환급',amt(d.vatAmt,'− '),'deduction');row(funds.t,'총 소요자금 (취등록세 포함)',amt(total),'total');
+ if(pre){row(funds.t,'부가세 환급',amt(d.vatAmt,'− '),'deduction');row(funds.t,'총 소요자금 (취등록세 포함)',amt(total),'total grand');
   // 잔금 시 필요자금과 수익률 기준 실투자금을 나란히 비교 (계산식은 그대로)
   const compare=node('div','brief-compare');
   const box=(cls,label,note,value)=>{const b=node('div','brief-compare-box '+cls);b.append(node('span','brief-compare-label',label),node('strong','amount',value),node('small','',note));return b;};
-  compare.append(box('balance','잔금 시 필요자금','부가세·취등록세 포함 · 잔금일 준비 금액',amt(balance)),box('investment','수익률 기준 실투자금','취등록세 제외 · 수익률 계산 기준',amt(d.invL)));
+  compare.append(box('balance','잔금 시 필요자금','= 분양가 + 부가세 − 대출금 − 보증금 + 취등록세',amt(balance)),box('investment','수익률 기준 실투자금','취등록세 제외 · 수익률 계산 기준',amt(d.invL)));
   funds.s.append(compare);
  }else{row(funds.t,'총 소요자금 (취등록세 포함)',amt(total),'total');row(funds.t,'수익률 기준 실투자금 (취등록세 제외)',amt(d.invL),'investment');}doc.append(funds.s);
  const cards=node('div','brief-cards');cards.append(card('현금 매입 시','cash',d,'N',empty),card('대출 활용 시','loan',d,'L',empty));doc.append(cards);

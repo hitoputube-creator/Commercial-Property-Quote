@@ -738,3 +738,15 @@
 .est-doc.briefing-doc .brief-yield :is(dt,dd),
 .est-doc.briefing-doc .brief-yield-result span{font-size:var(--brief-body)!important}
 .est-doc.briefing-doc .brief-compare-label{font-size:var(--brief-body)!important}
+/* 2026-12-12: 실제 필요한 돈 강조 — 잔금 시 필요자금(진한 초록 박스)과 총 소요자금(초록 줄)을 크게, 계산식은 박스 안 한 줄 */
+.est-doc.briefing-doc .brief-compare-box.balance{background:var(--green)!important;border-color:var(--green)!important}
+.est-doc.briefing-doc .brief-compare-box.balance :is(.brief-compare-label,strong){color:#fff!important}
+.est-doc.briefing-doc .brief-compare-box.balance small{color:rgba(255,255,255,.88)!important;font-size:7.6pt!important;font-weight:600;white-space:nowrap;letter-spacing:-.02em}
+.est-doc.briefing-doc .brief-compare-box.balance strong{font-size:16pt!important}
+.est-doc.briefing-doc .brief-funds .brief-table tr.grand>:is(th,td),
+.est-doc.briefing-doc .brief-funds .brief-table tr.grand .amount{background:var(--green)!important;border-color:var(--green)!important;color:#fff!important;font-weight:850!important}
+.est-doc.briefing-doc .brief-funds .brief-table tr.grand td,
+.est-doc.briefing-doc .brief-funds .brief-table tr.grand td .amount{font-size:calc(var(--brief-body) + 2.5pt)!important;letter-spacing:-.03em}
+.est-doc.briefing-doc.brief-tight .brief-compare-box.balance strong{font-size:14pt!important}
+.est-doc.briefing-doc.brief-extra-tight .brief-compare-box.balance strong{font-size:12.5pt!important}
+.est-doc.briefing-doc.brief-extra-tight .brief-compare-box.balance small{font-size:6.6pt!important}
