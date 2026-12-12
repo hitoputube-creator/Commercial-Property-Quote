@@ -727,9 +727,9 @@
 /* 2026-12-12: 가운데 내역(임대·대출 조건, 필요자금 계산, 수익률 카드) 글자 키우기.
    필요자금 표가 늘어나 생기던 빈 공간을 글자 크기로 채웁니다. 내용이 넘치면
    fit()이 brief-tight → brief-extra-tight 순서로 줄여 A4 한 장을 지킵니다. */
-.est-doc.briefing-doc{--brief-body:10.5pt;--brief-section-title:11pt}
-.est-doc.briefing-doc.brief-tight{--brief-body:9.4pt;--brief-section-title:10pt}
-.est-doc.briefing-doc.brief-extra-tight{--brief-body:8.2pt;--brief-section-title:9pt}
+.est-doc.briefing-doc{--brief-body:11.5pt;--brief-section-title:12pt}
+.est-doc.briefing-doc.brief-tight{--brief-body:10pt;--brief-section-title:10.5pt}
+.est-doc.briefing-doc.brief-extra-tight{--brief-body:8.6pt;--brief-section-title:9.2pt}
 .est-doc.briefing-doc :is(.brief-section,.brief-funds)>h3{font-size:var(--brief-section-title)!important}
 .est-doc.briefing-doc :is(.brief-section,.brief-funds) .brief-table :is(th,td),
 .est-doc.briefing-doc :is(.brief-section,.brief-funds) .brief-table .amount{font-size:var(--brief-body)!important;line-height:1.3!important}
