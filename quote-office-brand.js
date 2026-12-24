@@ -13,11 +13,11 @@
   if (office !== 'ktop') return;
   document.documentElement.dataset.quoteOffice = 'ktop';
   function swap(s) {
-    return s.replace(/하이탑부동산(공인중개사사무소)?/g, KTOP.name).replace(/031-949-8969/g, KTOP.phone).replace(/031\.949\.8969/g, KTOP.phoneDot)
+    return s.replace(/하이탑부동산공인중개사사무소/g, '케이탑부동산 공인중개사사무소').replace(/하이탑부동산/g, KTOP.name).replace(/031-949-8969/g, KTOP.phone).replace(/031\.949\.8969/g, KTOP.phoneDot)
       .replace(/주현희/g, KTOP.rep).replace(/경기도 파주시 책향기로 830, 1층/g, KTOP.addr).replace(/41480-2016-00026/g, KTOP.reg)
       .replace(/파주·운정 상가·공장·토지 전문/g, '파주·운정 부동산 중개')
       // 케이탑 값이 없는 항목은 하이탑 것이 찍히지 않게 지운다.
-      .replace(/사업자등록번호 305-48-62183[\s\u00a0]*\|[\s\u00a0]*/g, '').replace(/newpajucity@naver\.com/g, 'blog.naver.com/k-top3').replace(/FAX 031-944-1108/g, '')
+      .replace(/305-48-62183/g, '527-75-00406').replace(/newpajucity@naver\.com/g, 'k-top2@naver.com').replace(/FAX 031-944-1108/g, '')
       .replace(/하이탑빌딩/g, '케이탑빌딩');
   }
   function fix(root) {
