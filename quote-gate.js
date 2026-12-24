@@ -38,14 +38,15 @@
   function lock() {
     var show = function () {
       if (document.getElementById('qg-lock')) return;
+      var kt = new URLSearchParams(location.search).get('office') === 'ktop';
       var box = document.createElement('div');
       box.id = 'qg-lock';
       box.setAttribute('role', 'dialog');
       box.setAttribute('aria-modal', 'true');
-      box.innerHTML = '<div class="qg-card"><div class="qg-head"><small>하이탑부동산</small><strong>상가 수익률 견적서</strong></div>'
-        + '<div class="qg-body"><p>하이탑·케이탑 전용 화면입니다.<br>매물관리에 로그인한 뒤 이 화면을 새로고침해 주세요.</p>'
-        + '<div class="qg-btns"><a href="' + LOGIN_URL + '">매물관리 로그인</a><button type="button">새로고침</button></div>'
-        + '<div class="qg-foot">문의 하이탑부동산 031-949-8969</div></div></div>';
+      box.innerHTML = '<div class="qg-card"><div class="qg-head"><small>' + (kt ? '케이탑부동산' : '하이탑부동산') + '</small><strong>상가 수익률 견적서</strong></div>'
+        + '<div class="qg-body"><p>' + (kt ? '케이탑' : '하이탑·케이탑') + ' 전용 화면입니다.<br>매물관리에 로그인한 뒤 이 화면을 새로고침해 주세요.</p>'
+        + '<div class="qg-btns"><a href="' + LOGIN_URL + (kt ? '?office=ktop' : '') + '">매물관리 로그인</a><button type="button">새로고침</button></div>'
+        + '<div class="qg-foot">문의 ' + (kt ? '케이탑부동산 031-943-8000' : '하이탑부동산 031-949-8969') + '</div></div></div>';
       box.querySelector('button').addEventListener('click', function () { location.reload(); });
       document.body.appendChild(box);
       root.classList.remove('qg-checking');
