@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var KEYS = { hitop: 'sb-xaxbkdnrzsghsabkdvzj-auth-token', ktop: 'sb-enefadyhmhfphtochlku-auth-token' };
-  var KTOP = { name: '케이탑부동산', phone: '031-943-8000', phoneDot: '031.943.8000', rep: '주세진', addr: '경기 파주시 양지로 112 단지내상가 108', reg: '41480-2024-00005' };
+  var KTOP = { name: '케이탑부동산', phone: '031-943-8000', phoneDot: '031.943.8000', rep: '주세진', addr: '경기 파주시 양지로 112, 초롱꽃마을 11단지 단지내상가 108호', reg: '41480-2024-00005' };
   function has(id) { try { return !!localStorage.getItem(KEYS[id]); } catch (_) { return false; } }
   var asked = ''; try { asked = new URLSearchParams(location.search).get('office') || sessionStorage.getItem('realty_selected_office') || ''; } catch (_) {}
   var office = asked === 'ktop' || asked === 'hitop' ? asked : (has('ktop') && !has('hitop') ? 'ktop' : 'hitop');
@@ -17,7 +17,7 @@
       .replace(/주현희/g, KTOP.rep).replace(/경기도 파주시 책향기로 830, 1층/g, KTOP.addr).replace(/41480-2016-00026/g, KTOP.reg)
       .replace(/파주·운정 상가·공장·토지 전문/g, '파주·운정 부동산 중개')
       // 케이탑 값이 없는 항목은 하이탑 것이 찍히지 않게 지운다.
-      .replace(/사업자등록번호 305-48-62183[\s\u00a0]*\|[\s\u00a0]*/g, '').replace(/newpajucity@naver\.com/g, '').replace(/FAX 031-944-1108/g, '')
+      .replace(/사업자등록번호 305-48-62183[\s\u00a0]*\|[\s\u00a0]*/g, '').replace(/newpajucity@naver\.com/g, 'blog.naver.com/k-top3').replace(/FAX 031-944-1108/g, '')
       .replace(/하이탑빌딩/g, '케이탑빌딩');
   }
   function fix(root) {
