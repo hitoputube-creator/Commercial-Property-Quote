@@ -43,7 +43,14 @@
     a.style.cssText = 'display:inline-block;margin-right:12px;padding:6px 11px;border:1px solid rgba(255,255,255,.4);border-radius:6px;color:#fff;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;text-decoration:none;white-space:nowrap';
     tel.prepend(a);
   }
+  // 케이탑 공통 아래 메뉴 줄 (매물관리·업무일지·업무센터와 같은 파일)
+  function addBottomNav() {
+    var s = document.createElement('script');
+    s.src = 'https://hitoputube-creator.github.io/hitop-ai-workcenter/hitop-nav.js?v=20261225-ktop1'; s.defer = true;
+    document.head.appendChild(s);
+  }
   function start() {
+    addBottomNav();
     document.title = swap(document.title);
     fix(document.body);
     addWorkLink();
