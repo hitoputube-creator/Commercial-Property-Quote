@@ -99,6 +99,7 @@
     btn.appendChild(document.createTextNode(baseLabel));
     btn.addEventListener('click', function () {
       if (btn.disabled) return;
+      if (window.QuotePrintGuide && window.QuotePrintGuide()) return;
       if (ready) {
         var r = ready; ready = null; btn.lastChild.nodeValue = baseLabel;
         navigator.share(r).catch(function (e) { if (!e || e.name !== 'AbortError') r.files.forEach(function (f) { download(f, f.name); }); });
@@ -108,14 +109,14 @@
     });
     // 견적 내용이 바뀌면 준비해 둔 이미지는 버립니다.
     document.addEventListener('input', function () { if (ready) { ready = null; btn.lastChild.nodeValue = baseLabel; } }, true);
-    var sync = function () { btn.disabled = print.disabled; };
-    new MutationObserver(sync).observe(print, { attributes: true, attributeFilter: ['disabled'] }); sync();
+    var sync = function () { btn.setAttribute('aria-disabled', print.getAttribute('aria-disabled') || 'false'); };
+    new MutationObserver(sync).observe(print, { attributes: true, attributeFilter: ['aria-disabled'] }); sync();
     print.insertAdjacentElement('afterend', btn);
     var st = document.createElement('style');
     st.textContent = '.image-save-button{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;height:44px;margin-top:8px;color:#17302B;background:#fff;border:1.5px solid #17302B;border-radius:9px;font:inherit;font-size:14px;font-weight:750;cursor:pointer;transition:background .15s}'
       + '.image-save-button svg{width:18px;height:18px;flex:none}'
-      + '.image-save-button:not(:disabled):hover{background:#EEF2EF}'
-      + '.image-save-button:disabled{opacity:.45;cursor:not-allowed}'
+      + '.image-save-button:not(:disabled):not([aria-disabled="true"]):hover{background:#EEF2EF}'
+      + '.image-save-button:disabled,.image-save-button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}'
       + '@media print{.image-save-button{display:none!important}}';
     document.head.appendChild(st);
     return true;

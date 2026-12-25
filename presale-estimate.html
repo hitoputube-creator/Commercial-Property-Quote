@@ -9,9 +9,9 @@
   <title>상가 분양견적서 | 하이탑부동산</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
   <link rel="stylesheet" href="./quote-ui.css?v=20261210-brief1">
-<link rel="stylesheet" href="./quote-theme.css?v=20261211-order1">
+<link rel="stylesheet" href="./quote-theme.css?v=20261225-print1">
 <link rel="stylesheet" href="./quote-briefing.css?v=20261212-head1">
-<link rel="stylesheet" href="./quote-floor.css?v=20261212-row2">
+<link rel="stylesheet" href="./quote-floor.css?v=20261225-print1">
 <link rel="stylesheet" href="./quote-register.css?v=20261210-register1">
 </head>
 <body>
@@ -464,7 +464,8 @@ function updatePresaleCalc(source) {
       }
     }
   } else {
-    dprice = oprice;
+    // 할인 분양가만 넣은 경우에는 그 금액으로 계산한다
+    if (!($('chk-disc').checked && !(oprice > 0) && dprice > 0)) dprice = oprice;
     disc   = 0;
   }
 
@@ -486,9 +487,9 @@ function updatePresaleCalc(source) {
   const lratio = parseFloat($('p-lratio').value) || 0;
   const loanAmt = dprice * lratio / 100;
 
-  $('p-total-disp').textContent   = oprice > 0 ? fmt(total)  + ' 원' : '-';
-  $('p-acqtax-disp').textContent  = oprice > 0 ? fmt(acqtax) + ' 원' : '-';
-  $('p-loan-disp').textContent    = (oprice > 0 && lratio > 0) ? fmt(loanAmt) + ' 원' : '-';
+  $('p-total-disp').textContent   = dprice > 0 ? fmt(total)  + ' 원' : '-';
+  $('p-acqtax-disp').textContent  = dprice > 0 ? fmt(acqtax) + ' 원' : '-';
+  $('p-loan-disp').textContent    = (dprice > 0 && lratio > 0) ? fmt(loanAmt) + ' 원' : '-';
 }
 
 // 자동계산 트리거 등록
@@ -526,9 +527,11 @@ function calculatePresale() {
   const supplyPy = parseFloat($('p-supply-py').value) || 0;
   const privM2   = parseFloat($('p-priv-m2').value)   || 0;
   const privPy   = parseFloat($('p-priv-py').value)   || 0;
-  const oprice = rawN('p-oprice');
   const disc   = parseFloat($('p-disc').value) || 0;
   const showDisc = $('chk-disc') ? $('chk-disc').checked : false;
+  // 원분양가 없이 할인 분양가만 넣으면 그 금액을 분양가로 써서 견적서를 만든다
+  const onlyDisc = showDisc && !(rawN('p-oprice') > 0) && rawN('p-dprice-input') > 0;
+  const oprice = onlyDisc ? rawN('p-dprice-input') : rawN('p-oprice');
   const dprice  = showDisc && rawN('p-dprice-input') > 0
     ? rawN('p-dprice-input')
     : oprice * (1 - disc / 100);
@@ -550,7 +553,7 @@ function calculatePresale() {
   const rate   = parseFloat($('p-rate').value)   || 0;
 
   const basisEl  = document.querySelector('input[name="p-basis"]:checked');
-  const basis    = basisEl ? basisEl.value : 'ori';
+  const basis    = onlyDisc ? 'disc' : (basisEl ? basisEl.value : 'ori');
   const midCntEl = document.querySelector('input[name="p-mid-cnt"]:checked');
   const midCnt   = midCntEl ? parseInt(midCntEl.value) : 1;
 
@@ -920,14 +923,14 @@ function resetFloorPlan() {
 </script>
 
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-<script src="./quote-ui.js?v=20261211-order1"></script>
+<script src="./quote-ui.js?v=20261225-print1"></script>
 <script src="./quote-briefing.js?v=20261212-rows1"></script>
 <script src="./quote-floor-data.js?v=20261211-fl2"></script>
 <script src="https://hitoputube-creator.github.io/haitop-realty-system/assets/js/floor-plan-masks.js?v=20261210-masks1"></script>
 <script src="https://hitoputube-creator.github.io/haitop-realty-system/assets/js/floor-plan-highlight.js?v=20261211-hl1"></script>
-<script src="./quote-floor-ui.js?v=20261212-row2"></script>
+<script src="./quote-floor-ui.js?v=20261225-print1"></script>
 <script src="./quote-register-ui.js?v=20261210-register2"></script>
-<script src="./quote-image-save.js?v=20261212-img2"></script>
+<script src="./quote-image-save.js?v=20261225-print1"></script>
 </body>
 </html>
 

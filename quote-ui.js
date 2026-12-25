@@ -83,7 +83,11 @@
   const bar=output.querySelector('.out-bar');bar.className='preview-heading no-print';const smallPrint=el('button','preview-print');smallPrint.type='button';smallPrint.setAttribute('aria-label','견적서 인쇄');smallPrint.title='견적서 인쇄';smallPrint.append(icon('printer'));bar.replaceChildren(el('h2','','A4 견적서 미리보기'),smallPrint);
   const pane=output.querySelector('.est-pane'),ph=byId('ph-'+mode);ph.hidden=true;ph.style.display='none';
   const print=el('button','print-button no-print');print.type='button';print.append(icon('printer'),document.createTextNode('인쇄하기'));
-  function doPrint(){if(!print.disabled){fitCurrentDocument();window.print();}}print.addEventListener('click',doPrint);smallPrint.addEventListener('click',doPrint);output.append(print,el('p','print-help no-print','A4 · 내부 여백 12mm · 배경 그래픽 켜기 · 머리글/바닥글 해제'));
+  // 금액이 없으면 버튼을 끄지 않고, 이유를 보여준 뒤 입력칸으로 데려간다 (2026-12-25 소장님 요청)
+  let printBlocked=true;const printHint=el('p','print-hint no-print',presale?'분양가를 입력하면 인쇄할 수 있어요 (할인 분양가만 넣어도 됩니다)':'매매가격을 입력하면 인쇄할 수 있어요');printHint.setAttribute('role','status');
+  function setPrintBlocked(on){printBlocked=on;[print,smallPrint].forEach(b=>b.setAttribute('aria-disabled',String(on)));smallPrint.title=on?printHint.textContent:'견적서 인쇄';printHint.hidden=!on;}
+  window.QuotePrintGuide=function(){if(!printBlocked)return false;const input=byId(presale?'p-oprice':'i-price');input.scrollIntoView({block:'center',behavior:'smooth'});input.focus({preventScroll:true});const wrap=input.closest('.iw')||input;wrap.classList.remove('needs-price');void wrap.offsetWidth;wrap.classList.add('needs-price');setTimeout(()=>wrap.classList.remove('needs-price'),2400);return true;};
+  function doPrint(){if(window.QuotePrintGuide())return;fitCurrentDocument();window.print();}print.addEventListener('click',doPrint);smallPrint.addEventListener('click',doPrint);output.append(printHint,print,el('p','print-help no-print','A4 · 내부 여백 12mm · 배경 그래픽 켜기 · 머리글/바닥글 해제'));
   let floorPlan=presale?byId('fp-area'):null;
   function syncPreviewScale(){const doc=pane.querySelector('.est-doc');if(!doc)return;const natural=210*96/25.4;const maxHeight=Number.parseFloat(getComputedStyle(pane).maxHeight);const heightScale=Number.isFinite(maxHeight)?(maxHeight-2)/(296.5*96/25.4):1;doc.style.setProperty('--preview-scale',Math.min(1,heightScale,Math.max(.2,(pane.clientWidth-2)/natural)));}
   function fitCurrentDocument(){const doc=pane.querySelector('.est-doc');if(!doc)return;doc.classList.remove('document-tight','document-extra-tight');const slot=doc.querySelector('.table-slot'),row=doc.querySelector('.est-tbl tbody')?.lastElementChild;if(!slot||!row)return;for(const density of ['document-tight','document-extra-tight']){if(row.getBoundingClientRect().bottom<=slot.getBoundingClientRect().bottom+.5)break;doc.classList.add(density);}}
@@ -129,7 +133,7 @@
     const payHead=doc.querySelector('.pay-sec-head td');if(payHead)payHead.textContent='납부 일정표 · '+(d.basis==='ori'?'원분양가 기준':'할인가 기준');
     doc.querySelector('.est-foot').replaceChildren(document.createTextNode('하이탑부동산  T.031-949-8969'));doc.querySelector('.est-base').remove();
     if(empty){table.querySelectorAll('tbody tr:not(.sec) td:not(.lbl):not(.dash)').forEach(n=>n.textContent='—');doc.querySelectorAll('.pay-tbl td:not(.p-lbl)').forEach(n=>{if(!n.closest('thead'))n.textContent='—';});doc.querySelectorAll('.i-value').forEach(n=>{if(n.textContent.trim()==='-')n.textContent='—';});}
-    setSummary(empty?null:d);print.disabled=empty;smallPrint.disabled=empty;updateHints();syncPreviewScale();fitCurrentDocument();
+    setSummary(empty?null:d);setPrintBlocked(empty);updateHints();syncPreviewScale();fitCurrentDocument();
   };
   const calculate=presale?window.calculatePresale:window.calculateSale;
   function refresh(){calculate();}

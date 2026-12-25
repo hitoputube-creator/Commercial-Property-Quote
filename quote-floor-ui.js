@@ -182,7 +182,19 @@ async function saveMasks(){if(!state.floor||saving)return;savingKind='masks';awa
 async function savePosition(){if(!state.floor||!state.unit||saving)return;savingKind='position';await savingTask(async()=>{const token=floorToken,unit=state.unit,result=await api().savePosition({floor:state.floor,record:state.record,unitIndex:unit._index,floorKey:state.floorKey,position:json(state.position),expectedPosition:json(expectedPosition)});if(token!==floorToken||unit!==state.unit)return;if(!result?.backupId)throw new Error('백업 확인 실패. 저장 완료로 표시하지 않습니다');expectedPosition=json(result.position);state.position=json(result.position);if(!unit.plan_positions||typeof unit.plan_positions!=='object')unit.plan_positions={};if(!unit.plan_positions[state.floor.id])unit.plan_positions[state.floor.id]={};unit.plan_positions[state.floor.id][state.floorKey]=json(result.position);state.dirty=JSON.stringify(state.masks)!==JSON.stringify(parse(state.floor.masks)||[]);history=[];say('호실 표시 저장 완료 · 백업 생성됨');});}
 async function markClean(){if(!state.floor||state.dirty||saving)return;savingKind='clean';await savingTask(async()=>{const token=floorToken,result=await api().setClean(state.floor.id,true);if(token!==floorToken)return;if(result?.clean!==true)throw new Error('정리 완료 확인 실패');state.clean=true;say('고객 전달용 정리 완료');});}
 async function upload(){const file=fileInput.files?.[0];if(!file){say('이미지 파일을 선택해 주세요.',true);return;}if(!building.value.trim()||!state.floorKey){say('건물명과 도면 층을 먼저 입력해 주세요.',true);return;}if(!safeDirty())return;await savingTask(async()=>{const token=resourceToken,result=await api().upload({resourceId:state.resource?.id,buildingName:building.value.trim(),floorKey:state.floorKey,originalFloorId:customerOf(state.floor)||state.floor?.id,customer:customerInput.checked&&!!state.floor,file});if(token!==resourceToken)return;if(!result?.floor)throw new Error('업로드 결과 확인 실패');state.uploadedFloorIds.push(result.floor.id);if(result.resource)state.resource=result.resource;state.floors=state.floors.filter(f=>f.id!==result.floor.id);state.floors.push(result.floor);fileInput.value='';await loadFloor();say('새 도면 등록 완료');});}
-const originalPrint=window.print;window.print=function(){if(state.url&&readyImage&&!state.clean&&!window.confirm('이 도면은 아직 고객 전달용으로 정리되지 않았습니다.\n다른 호실의 가격·임대조건이 도면에 보일 수 있습니다.\n그래도 인쇄할까요?'))return;return originalPrint.apply(this,arguments);};
+// 브라우저 알림창(confirm)은 크롬에서 차단되면 아무 표시 없이 인쇄가 멈춰서, 화면 안 안내창으로 묻는다 (2026-12-25)
+const originalPrint=window.print.bind(window);let printAsk=null;
+function askPrint(){
+ if(!printAsk){
+  printAsk=document.createElement('dialog');printAsk.className='qf-print-ask no-print';printAsk.setAttribute('aria-labelledby','qf-print-ask-title');
+  printAsk.innerHTML='<h2 id="qf-print-ask-title">평면도를 확인해 주세요</h2><p>이 도면은 아직 고객 전달용으로 정리되지 않았습니다. 다른 호실의 가격이나 임대조건이 보일 수 있어요.</p><div><button type="button" class="qf-button" data-no>취소</button><button type="button" class="qf-button qf-primary" data-yes>그래도 인쇄</button></div>';
+  printAsk.querySelector('[data-no]').addEventListener('click',()=>printAsk.close());
+  printAsk.querySelector('[data-yes]').addEventListener('click',()=>{printAsk.close();originalPrint();});
+  document.body.append(printAsk);
+ }
+ if(!printAsk.open)printAsk.showModal();
+}
+window.print=function(){if(state.url&&readyImage&&!state.clean){askPrint();return;}return originalPrint();};
 window.addEventListener('beforeunload',e=>{if(state.dirty||saving){e.preventDefault();e.returnValue='';}});
 document.querySelector('.reset-button')?.addEventListener('click',()=>{resetResource();building.value='';state.floorKey='';floorInput.value='';calculate();});
 
